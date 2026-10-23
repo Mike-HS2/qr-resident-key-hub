@@ -23,6 +23,8 @@ import { Route as AppMyPassRouteImport } from './routes/app.my-pass'
 import { Route as AppPropertiesRouteImport } from './routes/app.properties'
 import { Route as AppScannerRouteImport } from './routes/app.scanner'
 import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
+import { Route as AppResidentsIndexRouteImport } from './routes/app.residents.index'
+import { Route as AppResidentsIdRouteImport } from './routes/app.residents.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -94,6 +96,16 @@ const ApiPublicDeviceRoute = ApiPublicDeviceRouteImport.update({
   path: '/api/public/device',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppResidentsIndexRoute = AppResidentsIndexRouteImport.update({
+  id: '/residents/',
+  path: '/residents/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppResidentsIdRoute = AppResidentsIdRouteImport.update({
+  id: '/residents/$id',
+  path: '/residents/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -110,6 +122,8 @@ export interface FileRoutesByFullPath {
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/residents/$id': typeof AppResidentsIdRoute
+  '/app/residents/': typeof AppResidentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -125,6 +139,8 @@ export interface FileRoutesByTo {
   '/app/scanner': typeof AppScannerRoute
   '/app': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/residents/$id': typeof AppResidentsIdRoute
+  '/app/residents': typeof AppResidentsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -142,6 +158,8 @@ export interface FileRoutesById {
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/residents/$id': typeof AppResidentsIdRoute
+  '/app/residents/': typeof AppResidentsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -160,6 +178,8 @@ export interface FileRouteTypes {
     | '/app/scanner'
     | '/app/'
     | '/api/public/device'
+    | '/app/residents/$id'
+    | '/app/residents/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -175,6 +195,8 @@ export interface FileRouteTypes {
     | '/app/scanner'
     | '/app'
     | '/api/public/device'
+    | '/app/residents/$id'
+    | '/app/residents'
   id:
     | '__root__'
     | '/'
@@ -191,6 +213,8 @@ export interface FileRouteTypes {
     | '/app/scanner'
     | '/app/'
     | '/api/public/device'
+    | '/app/residents/$id'
+    | '/app/residents/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -304,6 +328,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDeviceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/residents/': {
+      id: '/app/residents/'
+      path: '/residents'
+      fullPath: '/app/residents/'
+      preLoaderRoute: typeof AppResidentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/residents/$id': {
+      id: '/app/residents/$id'
+      path: '/residents/$id'
+      fullPath: '/app/residents/$id'
+      preLoaderRoute: typeof AppResidentsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -314,6 +352,8 @@ interface AppRouteChildren {
   AppPropertiesRoute: typeof AppPropertiesRoute
   AppScannerRoute: typeof AppScannerRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppResidentsIdRoute: typeof AppResidentsIdRoute
+  AppResidentsIndexRoute: typeof AppResidentsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -323,6 +363,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppPropertiesRoute: AppPropertiesRoute,
   AppScannerRoute: AppScannerRoute,
   AppIndexRoute: AppIndexRoute,
+  AppResidentsIdRoute: AppResidentsIdRoute,
+  AppResidentsIndexRoute: AppResidentsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
