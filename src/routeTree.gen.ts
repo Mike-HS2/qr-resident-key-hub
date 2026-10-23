@@ -17,6 +17,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppMyPassRouteImport } from './routes/app.my-pass'
+import { Route as AppScannerRouteImport } from './routes/app.scanner'
 import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
 
 const IndexRoute = IndexRouteImport.update({
@@ -59,6 +61,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMyPassRoute = AppMyPassRouteImport.update({
+  id: '/my-pass',
+  path: '/my-pass',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppScannerRoute = AppScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiPublicDeviceRoute = ApiPublicDeviceRouteImport.update({
   id: '/api/public/device',
   path: '/api/public/device',
@@ -73,6 +85,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/my-pass': typeof AppMyPassRoute
+  '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
 }
@@ -83,6 +97,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/my-pass': typeof AppMyPassRoute
+  '/app/scanner': typeof AppScannerRoute
   '/app': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
 }
@@ -95,6 +111,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/my-pass': typeof AppMyPassRoute
+  '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
 }
@@ -108,6 +126,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/my-pass'
+    | '/app/scanner'
     | '/app/'
     | '/api/public/device'
   fileRoutesByTo: FileRoutesByTo
@@ -118,6 +138,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/my-pass'
+    | '/app/scanner'
     | '/app'
     | '/api/public/device'
   id:
@@ -129,6 +151,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/my-pass'
+    | '/app/scanner'
     | '/app/'
     | '/api/public/device'
   fileRoutesById: FileRoutesById
@@ -202,6 +226,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/my-pass': {
+      id: '/app/my-pass'
+      path: '/my-pass'
+      fullPath: '/app/my-pass'
+      preLoaderRoute: typeof AppMyPassRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/scanner': {
+      id: '/app/scanner'
+      path: '/scanner'
+      fullPath: '/app/scanner'
+      preLoaderRoute: typeof AppScannerRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/public/device': {
       id: '/api/public/device'
       path: '/api/public/device'
@@ -213,10 +251,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppMyPassRoute: typeof AppMyPassRoute
+  AppScannerRoute: typeof AppScannerRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppMyPassRoute: AppMyPassRoute,
+  AppScannerRoute: AppScannerRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
