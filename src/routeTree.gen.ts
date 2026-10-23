@@ -17,9 +17,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppDevicesRouteImport } from './routes/app.devices'
 import { Route as AppLogsRouteImport } from './routes/app.logs'
 import { Route as AppMonitorRouteImport } from './routes/app.monitor'
 import { Route as AppMyPassRouteImport } from './routes/app.my-pass'
+import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppPersonnelRouteImport } from './routes/app.personnel'
 import { Route as AppPropertiesRouteImport } from './routes/app.properties'
 import { Route as AppScannerRouteImport } from './routes/app.scanner'
 import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
@@ -69,6 +72,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDevicesRoute = AppDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLogsRoute = AppLogsRouteImport.update({
   id: '/logs',
   path: '/logs',
@@ -82,6 +90,16 @@ const AppMonitorRoute = AppMonitorRouteImport.update({
 const AppMyPassRoute = AppMyPassRouteImport.update({
   id: '/my-pass',
   path: '/my-pass',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPersonnelRoute = AppPersonnelRouteImport.update({
+  id: '/personnel',
+  path: '/personnel',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPropertiesRoute = AppPropertiesRouteImport.update({
@@ -133,9 +151,12 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/devices': typeof AppDevicesRoute
   '/app/logs': typeof AppLogsRoute
   '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/personnel': typeof AppPersonnelRoute
   '/app/properties': typeof AppPropertiesRoute
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
@@ -153,9 +174,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/devices': typeof AppDevicesRoute
   '/app/logs': typeof AppLogsRoute
   '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/personnel': typeof AppPersonnelRoute
   '/app/properties': typeof AppPropertiesRoute
   '/app/scanner': typeof AppScannerRoute
   '/app': typeof AppIndexRoute
@@ -175,9 +199,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/devices': typeof AppDevicesRoute
   '/app/logs': typeof AppLogsRoute
   '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/personnel': typeof AppPersonnelRoute
   '/app/properties': typeof AppPropertiesRoute
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
@@ -198,9 +225,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/devices'
     | '/app/logs'
     | '/app/monitor'
     | '/app/my-pass'
+    | '/app/notifications'
+    | '/app/personnel'
     | '/app/properties'
     | '/app/scanner'
     | '/app/'
@@ -218,9 +248,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/devices'
     | '/app/logs'
     | '/app/monitor'
     | '/app/my-pass'
+    | '/app/notifications'
+    | '/app/personnel'
     | '/app/properties'
     | '/app/scanner'
     | '/app'
@@ -239,9 +272,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/devices'
     | '/app/logs'
     | '/app/monitor'
     | '/app/my-pass'
+    | '/app/notifications'
+    | '/app/personnel'
     | '/app/properties'
     | '/app/scanner'
     | '/app/'
@@ -322,6 +358,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/devices': {
+      id: '/app/devices'
+      path: '/devices'
+      fullPath: '/app/devices'
+      preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/logs': {
       id: '/app/logs'
       path: '/logs'
@@ -341,6 +384,20 @@ declare module '@tanstack/react-router' {
       path: '/my-pass'
       fullPath: '/app/my-pass'
       preLoaderRoute: typeof AppMyPassRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/personnel': {
+      id: '/app/personnel'
+      path: '/personnel'
+      fullPath: '/app/personnel'
+      preLoaderRoute: typeof AppPersonnelRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/properties': {
@@ -403,9 +460,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppDevicesRoute: typeof AppDevicesRoute
   AppLogsRoute: typeof AppLogsRoute
   AppMonitorRoute: typeof AppMonitorRoute
   AppMyPassRoute: typeof AppMyPassRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppPersonnelRoute: typeof AppPersonnelRoute
   AppPropertiesRoute: typeof AppPropertiesRoute
   AppScannerRoute: typeof AppScannerRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -417,9 +477,12 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppDevicesRoute: AppDevicesRoute,
   AppLogsRoute: AppLogsRoute,
   AppMonitorRoute: AppMonitorRoute,
   AppMyPassRoute: AppMyPassRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppPersonnelRoute: AppPersonnelRoute,
   AppPropertiesRoute: AppPropertiesRoute,
   AppScannerRoute: AppScannerRoute,
   AppIndexRoute: AppIndexRoute,
