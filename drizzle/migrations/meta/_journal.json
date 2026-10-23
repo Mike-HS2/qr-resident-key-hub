@@ -15,6 +15,13 @@
       "when": 1792765293068,
       "tag": "0001_fix_verify_access_ambiguity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792765315692,
+      "tag": "0002_fix_issue_unlock_no_device",
+      "breakpoints": true
     }
   ]
 }
