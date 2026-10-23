@@ -28,7 +28,7 @@ function Residents() {
     queryFn: async () => {
       const [m, a] = await Promise.all([
         supabase.from("property_memberships").select("status,user_id,profiles(id,full_name,email,phone,resident_code,account_status,created_at)").eq("property_id", pid).eq("membership_role", "resident"),
-        supabase.from("resident_assignments").select("user_id,units(unit_number)").eq("property_id", pid).eq("status", "active"),
+        supabase.from("resident_assignments").select("user_id,units!resident_assignments_unit_id_fkey(unit_number)").eq("property_id", pid).eq("status", "active"),
       ]);
       if (m.error) throw m.error;
       const units = new Map<string, string[]>();

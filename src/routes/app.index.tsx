@@ -79,7 +79,7 @@ function StaffHome({ admin }: { admin: boolean }) {
         <StatCard label="Registered residents" value={data.residents} icon={Users} />
         <StatCard label="Active credentials" value={data.creds} icon={KeyRound} />
         <StatCard label="Active visitor passes" value={data.passes} icon={Ticket} />
-        <StatCard label="Devices" value={data.devices.real ? `${data.devices.online}/${data.devices.real} online` : data.devices.total} icon={Cpu} hint={data.devices.sim ? `${data.devices.sim} in simulation` : data.devices.total ? undefined : "None registered"} />
+        <StatCard label="Devices" value={data.devices.real ? `${data.devices.online}/${data.devices.real} online` : data.devices.total} icon={Cpu} hint={data.devices.sim ? `${data.devices.sim} in simulation` : data.devices.total ? "" : "None registered"} />
         <StatCard label="Access attempts today" value={data.today.total} icon={Activity} />
         <StatCard label="Successful entries today" value={data.today.granted} icon={CheckCircle2} tone="success" />
         <StatCard label="Denied attempts today" value={data.today.denied} icon={XCircle} tone="danger" />

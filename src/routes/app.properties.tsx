@@ -60,7 +60,7 @@ function Properties() {
   const isSuper = propertyRole === "super_admin";
   return (
     <div>
-      <PageHeader title="Properties & Units" description={activeProperty ? `Managing ${activeProperty.name}` : undefined} actions={isSuper && <NewProperty />} />
+      <PageHeader title="Properties & Units" description={activeProperty ? `Managing ${activeProperty.name}` : ""} actions={isSuper && <NewProperty />} />
       {!activeProperty ? (
         <EmptyState icon={Building2} title="No properties yet" text={isSuper ? "Create your first property, then add units and entrances." : "You haven't been assigned to a property."} action={isSuper && <NewProperty />} />
       ) : (

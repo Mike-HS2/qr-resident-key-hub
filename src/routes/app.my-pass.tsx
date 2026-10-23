@@ -29,7 +29,7 @@ function MyPass() {
   });
   const { data: unit } = useQuery({
     queryKey: ["my-unit", user?.id],
-    queryFn: async () => (await supabase.from("resident_assignments").select("units(unit_number)").eq("user_id", user!.id).eq("status", "active")).data,
+    queryFn: async () => (await supabase.from("resident_assignments").select("units!resident_assignments_unit_id_fkey(unit_number)").eq("user_id", user!.id).eq("status", "active")).data,
   });
   const current = creds?.find((c) => c.status === "active" && (!activeProperty || c.property_id === activeProperty.id));
   const [token, setToken] = useState<{ token: string; expires_at: string } | null>(null);

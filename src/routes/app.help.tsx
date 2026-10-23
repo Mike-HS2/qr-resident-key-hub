@@ -19,7 +19,7 @@ function Help() {
       <PageHeader title="Help & Support" description="Answers to common questions." />
       <Card>
         <Accordion type="single" collapsible>
-          {faqs.map(([q, a]) => (
+          {faqs.map(([q = "", a = ""]) => (
             <AccordionItem key={q} value={q}><AccordionTrigger className="text-left">{q}</AccordionTrigger><AccordionContent className="text-muted-foreground">{a}</AccordionContent></AccordionItem>
           ))}
         </Accordion>

@@ -47,7 +47,7 @@ function Detail() {
     queryFn: async () => {
       const [p, a, c, r, v, e] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", id).maybeSingle(),
-        supabase.from("resident_assignments").select("id,status,start_at,units(unit_number)").eq("user_id", id).eq("property_id", pid).order("start_at", { ascending: false }),
+        supabase.from("resident_assignments").select("id,status,start_at,units!resident_assignments_unit_id_fkey(unit_number)").eq("user_id", id).eq("property_id", pid).order("start_at", { ascending: false }),
         supabase.from("access_credentials").select("*").eq("user_id", id).eq("property_id", pid).order("created_at", { ascending: false }),
         supabase.from("resident_access_points").select("access_point_id").eq("user_id", id).eq("property_id", pid),
         supabase.from("visitor_passes").select("id,visitor_name,status,valid_from,expires_at").eq("created_by", id).eq("property_id", pid).order("created_at", { ascending: false }).limit(20),
