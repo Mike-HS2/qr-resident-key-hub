@@ -1,0 +1,200 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Camera, CameraOff, CheckCircle2, XCircle, Keyboard, Hand, Loader2, ScanLine } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
+import { useAccessPoints } from "@/lib/queries";
+import { reasonLabel, HARDWARE_LABELS, errMsg, fmtDate } from "@/lib/format";
+import { PageHeader, RequireRole, NeedProperty, Card, EmptyState } from "@/components/app/ui";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/app/scanner")({
+  component: () => (
+    <RequireRole roles={["super_admin", "property_admin", "security_guard"]}>
+      <NeedProperty><Scanner /></NeedProperty>
+    </RequireRole>
+  ),
+});
+
+type Result = {
+  decision: "granted" | "denied"; reason_code: string; reference: string | null; timestamp: string;
+  access_point: string; subject_label?: string | null; subject_kind?: string; hardware_status?: string; duplicate?: boolean;
+};
+
+type Html5QrcodeT = import("html5-qrcode").Html5Qrcode;
+
+function Scanner() {
+  const { activeProperty } = useAuth();
+  const { data: aps } = useAccessPoints(activeProperty?.id);
+  const [apId, setApId] = useState<string>("");
+  const [cameras, setCameras] = useState<{ id: string; label: string }[]>([]);
+  const [camId, setCamId] = useState<string>("");
+  const [running, setRunning] = useState(false);
+  const [camErr, setCamErr] = useState<string | null>(null);
+  const [result, setResult] = useState<Result | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [manual, setManual] = useState("");
+  const scanner = useRef<Html5QrcodeT | null>(null);
+  const lock = useRef(false);
+  const apRef = useRef(apId);
+  apRef.current = apId;
+
+  useEffect(() => {
+    if (aps?.length && !aps.some((a) => a.id === apId)) setApId(aps.find((a) => a.status === "enabled")?.id ?? aps[0]!.id);
+  }, [aps, apId]);
+
+  useEffect(() => () => { scanner.current?.stop().catch(() => {}); }, []);
+
+  async function verify(token: string, method: "qr" | "manual_token") {
+    if (lock.current || !apRef.current) return;
+    lock.current = true;
+    setBusy(true);
+    const { data, error } = await supabase.rpc("verify_access", { _token: token, _access_point: apRef.current, _method: method });
+    setBusy(false);
+    if (error) { toast.error(errMsg(error)); lock.current = false; return; }
+    setResult(data as unknown as Result);
+    scanner.current?.pause(true);
+  }
+
+  async function start() {
+    setCamErr(null);
+    try {
+      const { Html5Qrcode } = await import("html5-qrcode");
+      const cams = await Html5Qrcode.getCameras();
+      if (!cams.length) throw new Error("No camera found on this device.");
+      setCameras(cams.map((c) => ({ id: c.id, label: c.label || "Camera" })));
+      const chosen = camId || cams.find((c) => /back|rear|environment/i.test(c.label))?.id || cams[0]!.id;
+      setCamId(chosen);
+      if (!scanner.current) scanner.current = new Html5Qrcode("qr-reader", { verbose: false });
+      await scanner.current.start(chosen, { fps: 10, qrbox: { width: 240, height: 240 } }, (text) => verify(text, "qr"), () => {});
+      setRunning(true);
+    } catch (e) {
+      const m = (e as Error)?.message ?? String(e);
+      setCamErr(/permission|NotAllowed/i.test(m) ? "Camera permission was denied. Allow camera access in your browser settings and try again." : m);
+    }
+  }
+
+  async function stop() {
+    try { await scanner.current?.stop(); } catch { /* already stopped */ }
+    setRunning(false);
+  }
+
+  function next() {
+    setResult(null);
+    lock.current = false;
+    try { scanner.current?.resume(); } catch { /* not paused */ }
+  }
+
+  if (aps && !aps.length) return <EmptyState icon={ScanLine} title="No entrances configured" text="Add an entrance under Properties & Units before scanning." />;
+
+  return (
+    <div>
+      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} onDone={(r) => setResult(r)} />} />
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[200px] flex-1 space-y-1.5">
+              <Label>Entrance</Label>
+              <Select value={apId} onValueChange={setApId}>
+                <SelectTrigger><SelectValue placeholder="Choose entrance" /></SelectTrigger>
+                <SelectContent>{aps?.map((a) => <SelectItem key={a.id} value={a.id}>{a.name}{a.status !== "enabled" ? " (disabled)" : ""}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            {cameras.length > 1 && (
+              <div className="min-w-[180px] space-y-1.5">
+                <Label>Camera</Label>
+                <Select value={camId} onValueChange={async (v) => { setCamId(v); if (running) { await stop(); setTimeout(start, 100); } }}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>{cameras.map((c) => <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            )}
+            {running ? <Button variant="outline" onClick={stop}><CameraOff className="mr-1 h-4 w-4" />Stop camera</Button> : <Button onClick={start} disabled={!apId}><Camera className="mr-1 h-4 w-4" />Start camera</Button>}
+          </div>
+          <div className="relative overflow-hidden rounded-2xl border bg-sidebar">
+            <div id="qr-reader" className="aspect-[4/3] w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
+            {!running && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-sidebar-foreground">
+                <Camera className="h-10 w-10 opacity-60" />
+                <p className="mt-3 text-sm">{camErr ?? "Start the camera, then hold the QR code inside the frame."}</p>
+                {camErr && <Button size="sm" className="mt-3" onClick={start}>Retry</Button>}
+              </div>
+            )}
+            <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-card/90 px-3 py-1 text-xs font-medium">
+              <span className={cn("h-2 w-2 rounded-full", running ? "bg-success" : "bg-muted-foreground")} />
+              {busy ? "Verifying…" : running ? "Ready to scan" : "Camera off"}
+            </div>
+          </div>
+          <Card title="Manual code entry">
+            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (manual.trim()) verify(manual.trim(), "manual_token"); }}>
+              <Input placeholder="Paste or type the code (SLR… / SLV…)" value={manual} onChange={(e) => setManual(e.target.value)} />
+              <Button type="submit" disabled={busy || !apId}><Keyboard className="mr-1 h-4 w-4" />Verify</Button>
+            </form>
+          </Card>
+        </div>
+        <ResultPanel result={result} busy={busy} onNext={() => { next(); setManual(""); }} tz={activeProperty?.timezone} />
+      </div>
+    </div>
+  );
+}
+
+function ResultPanel({ result, busy, onNext, tz }: { result: Result | null; busy: boolean; onNext: () => void; tz?: string | undefined }) {
+  if (busy) return <div className="flex items-center justify-center rounded-2xl border bg-card p-10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (!result) return <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground"><ScanLine className="mb-3 h-8 w-8" />Waiting for a code…</div>;
+  const ok = result.decision === "granted";
+  return (
+    <div className={cn("rounded-2xl border-2 p-6", ok ? "border-success bg-success/8" : "border-destructive bg-destructive/8")} role="status" aria-live="assertive">
+      {ok ? <CheckCircle2 className="h-14 w-14 text-success" /> : <XCircle className="h-14 w-14 text-destructive" />}
+      <div className={cn("mt-3 font-display text-3xl font-bold", ok ? "text-success" : "text-destructive")}>{ok ? "ACCESS GRANTED" : "ACCESS DENIED"}</div>
+      {!ok && <div className="mt-1 font-medium">{reasonLabel(result.reason_code)}</div>}
+      {result.subject_label && <div className="mt-3 text-lg font-semibold">{result.subject_label}</div>}
+      <dl className="mt-4 space-y-1.5 text-sm">
+        <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Entrance</dt><dd>{result.access_point}</dd></div>
+        <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Time</dt><dd>{fmtDate(result.timestamp, tz)}</dd></div>
+        {result.reference && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Reference</dt><dd className="font-mono text-xs">{result.reference}</dd></div>}
+        {result.hardware_status && <div className="flex justify-between gap-2"><dt className="text-muted-foreground">Lock</dt><dd>{HARDWARE_LABELS[result.hardware_status] ?? result.hardware_status}</dd></div>}
+      </dl>
+      {result.duplicate && <p className="mt-3 text-xs text-muted-foreground">Repeated scan — showing the earlier decision. No new unlock was sent.</p>}
+      <Button className="mt-6 w-full" onClick={onNext}>Scan next</Button>
+    </div>
+  );
+}
+
+function ManualOverride({ apId, onDone }: { apId: string; onDone: (r: Result) => void }) {
+  const [open, setOpen] = useState(false);
+  const [subject, setSubject] = useState("");
+  const [reason, setReason] = useState("");
+  const [decision, setDecision] = useState<"granted" | "denied">("granted");
+  async function submit() {
+    const { data, error } = await supabase.rpc("record_manual_override", { _access_point: apId, _decision: decision, _subject: subject, _reason: reason });
+    if (error) return void toast.error(errMsg(error));
+    toast.success("Manual decision recorded in the audit trail");
+    onDone(data as unknown as Result);
+    setOpen(false); setSubject(""); setReason("");
+  }
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild><Button variant="outline" disabled={!apId}><Hand className="mr-1 h-4 w-4" />Manual entry</Button></DialogTrigger>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Record a manual entry decision</DialogTitle></DialogHeader>
+        <p className="text-sm text-muted-foreground">Manual decisions are logged separately from QR verification and notify administrators.</p>
+        <div className="space-y-3">
+          <div className="space-y-1.5"><Label>Person</Label><Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Delivery — courier name" /></div>
+          <div className="space-y-1.5"><Label>Decision</Label>
+            <Select value={decision} onValueChange={(v) => setDecision(v as "granted" | "denied")}><SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="granted">Allow entry</SelectItem><SelectItem value="denied">Refuse entry</SelectItem></SelectContent></Select>
+          </div>
+          <div className="space-y-1.5"><Label>Reason (required)</Label><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why is a manual decision needed?" /></div>
+        </div>
+        <DialogFooter><Button onClick={submit} disabled={reason.trim().length < 5 || subject.trim().length < 2}>Record decision</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
