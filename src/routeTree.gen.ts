@@ -20,6 +20,7 @@ import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppLogsRouteImport } from './routes/app.logs'
 import { Route as AppMonitorRouteImport } from './routes/app.monitor'
 import { Route as AppMyPassRouteImport } from './routes/app.my-pass'
+import { Route as AppPropertiesRouteImport } from './routes/app.properties'
 import { Route as AppScannerRouteImport } from './routes/app.scanner'
 import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
 
@@ -78,6 +79,11 @@ const AppMyPassRoute = AppMyPassRouteImport.update({
   path: '/my-pass',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPropertiesRoute = AppPropertiesRouteImport.update({
+  id: '/properties',
+  path: '/properties',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppScannerRoute = AppScannerRouteImport.update({
   id: '/scanner',
   path: '/scanner',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/app/logs': typeof AppLogsRoute
   '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
+  '/app/properties': typeof AppPropertiesRoute
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/app/logs': typeof AppLogsRoute
   '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
+  '/app/properties': typeof AppPropertiesRoute
   '/app/scanner': typeof AppScannerRoute
   '/app': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/app/logs': typeof AppLogsRoute
   '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
+  '/app/properties': typeof AppPropertiesRoute
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/app/logs'
     | '/app/monitor'
     | '/app/my-pass'
+    | '/app/properties'
     | '/app/scanner'
     | '/app/'
     | '/api/public/device'
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | '/app/logs'
     | '/app/monitor'
     | '/app/my-pass'
+    | '/app/properties'
     | '/app/scanner'
     | '/app'
     | '/api/public/device'
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | '/app/logs'
     | '/app/monitor'
     | '/app/my-pass'
+    | '/app/properties'
     | '/app/scanner'
     | '/app/'
     | '/api/public/device'
@@ -271,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMyPassRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/properties': {
+      id: '/app/properties'
+      path: '/properties'
+      fullPath: '/app/properties'
+      preLoaderRoute: typeof AppPropertiesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/scanner': {
       id: '/app/scanner'
       path: '/scanner'
@@ -292,6 +311,7 @@ interface AppRouteChildren {
   AppLogsRoute: typeof AppLogsRoute
   AppMonitorRoute: typeof AppMonitorRoute
   AppMyPassRoute: typeof AppMyPassRoute
+  AppPropertiesRoute: typeof AppPropertiesRoute
   AppScannerRoute: typeof AppScannerRoute
   AppIndexRoute: typeof AppIndexRoute
 }
@@ -300,6 +320,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppLogsRoute: AppLogsRoute,
   AppMonitorRoute: AppMonitorRoute,
   AppMyPassRoute: AppMyPassRoute,
+  AppPropertiesRoute: AppPropertiesRoute,
   AppScannerRoute: AppScannerRoute,
   AppIndexRoute: AppIndexRoute,
 }
