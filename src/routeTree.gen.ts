@@ -17,6 +17,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppLogsRouteImport } from './routes/app.logs'
+import { Route as AppMonitorRouteImport } from './routes/app.monitor'
 import { Route as AppMyPassRouteImport } from './routes/app.my-pass'
 import { Route as AppScannerRouteImport } from './routes/app.scanner'
 import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
@@ -61,6 +63,16 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLogsRoute = AppLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMonitorRoute = AppMonitorRouteImport.update({
+  id: '/monitor',
+  path: '/monitor',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMyPassRoute = AppMyPassRouteImport.update({
   id: '/my-pass',
   path: '/my-pass',
@@ -85,6 +97,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/logs': typeof AppLogsRoute
+  '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
@@ -97,6 +111,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/logs': typeof AppLogsRoute
+  '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
   '/app/scanner': typeof AppScannerRoute
   '/app': typeof AppIndexRoute
@@ -111,6 +127,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/logs': typeof AppLogsRoute
+  '/app/monitor': typeof AppMonitorRoute
   '/app/my-pass': typeof AppMyPassRoute
   '/app/scanner': typeof AppScannerRoute
   '/app/': typeof AppIndexRoute
@@ -126,6 +144,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/logs'
+    | '/app/monitor'
     | '/app/my-pass'
     | '/app/scanner'
     | '/app/'
@@ -138,6 +158,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/logs'
+    | '/app/monitor'
     | '/app/my-pass'
     | '/app/scanner'
     | '/app'
@@ -151,6 +173,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/logs'
+    | '/app/monitor'
     | '/app/my-pass'
     | '/app/scanner'
     | '/app/'
@@ -226,6 +250,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/logs': {
+      id: '/app/logs'
+      path: '/logs'
+      fullPath: '/app/logs'
+      preLoaderRoute: typeof AppLogsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/monitor': {
+      id: '/app/monitor'
+      path: '/monitor'
+      fullPath: '/app/monitor'
+      preLoaderRoute: typeof AppMonitorRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/my-pass': {
       id: '/app/my-pass'
       path: '/my-pass'
@@ -251,12 +289,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppLogsRoute: typeof AppLogsRoute
+  AppMonitorRoute: typeof AppMonitorRoute
   AppMyPassRoute: typeof AppMyPassRoute
   AppScannerRoute: typeof AppScannerRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppLogsRoute: AppLogsRoute,
+  AppMonitorRoute: AppMonitorRoute,
   AppMyPassRoute: AppMyPassRoute,
   AppScannerRoute: AppScannerRoute,
   AppIndexRoute: AppIndexRoute,
