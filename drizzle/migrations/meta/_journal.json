@@ -8,6 +8,27 @@
       "when": 1792763969187,
       "tag": "0000_smartlock_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792765293068,
+      "tag": "0001_fix_verify_access_ambiguity",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792765315692,
+      "tag": "0002_fix_issue_unlock_no_device",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792765400001,
+      "tag": "0003_harden_profile_updates_and_revocation_reason",
+      "breakpoints": true
     }
   ]
 }

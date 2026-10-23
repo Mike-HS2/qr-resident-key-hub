@@ -172,7 +172,7 @@ function Shell() {
               <div className="text-sm font-medium leading-tight">{user?.user_metadata?.["full_name"] || user?.email}</div>
               <div className="text-xs text-muted-foreground">{ROLE_LABEL[(propertyRole ?? role)!]}</div>
             </div>
-            <Link to="/app" className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+            <Link to="/app/profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
               {(user?.email ?? "?").charAt(0).toUpperCase()}
             </Link>
           </div>

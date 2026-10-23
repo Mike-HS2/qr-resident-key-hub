@@ -17,6 +17,24 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
 import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppDevicesRouteImport } from './routes/app.devices'
+import { Route as AppHelpRouteImport } from './routes/app.help'
+import { Route as AppLogsRouteImport } from './routes/app.logs'
+import { Route as AppMonitorRouteImport } from './routes/app.monitor'
+import { Route as AppMyPassRouteImport } from './routes/app.my-pass'
+import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
+import { Route as AppPersonnelRouteImport } from './routes/app.personnel'
+import { Route as AppProfileRouteImport } from './routes/app.profile'
+import { Route as AppPropertiesRouteImport } from './routes/app.properties'
+import { Route as AppReportsRouteImport } from './routes/app.reports'
+import { Route as AppScannerRouteImport } from './routes/app.scanner'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
+import { Route as AppResidentsIndexRouteImport } from './routes/app.residents.index'
+import { Route as AppResidentsIdRouteImport } from './routes/app.residents.$id'
+import { Route as AppVisitorsIndexRouteImport } from './routes/app.visitors.index'
+import { Route as AppVisitorsIdRouteImport } from './routes/app.visitors.$id'
+import { Route as AppVisitorsNewRouteImport } from './routes/app.visitors.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +76,96 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDevicesRoute = AppDevicesRouteImport.update({
+  id: '/devices',
+  path: '/devices',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHelpRoute = AppHelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLogsRoute = AppLogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMonitorRoute = AppMonitorRouteImport.update({
+  id: '/monitor',
+  path: '/monitor',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMyPassRoute = AppMyPassRouteImport.update({
+  id: '/my-pass',
+  path: '/my-pass',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPersonnelRoute = AppPersonnelRouteImport.update({
+  id: '/personnel',
+  path: '/personnel',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPropertiesRoute = AppPropertiesRouteImport.update({
+  id: '/properties',
+  path: '/properties',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppScannerRoute = AppScannerRouteImport.update({
+  id: '/scanner',
+  path: '/scanner',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiPublicDeviceRoute = ApiPublicDeviceRouteImport.update({
+  id: '/api/public/device',
+  path: '/api/public/device',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppResidentsIndexRoute = AppResidentsIndexRouteImport.update({
+  id: '/residents/',
+  path: '/residents/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppResidentsIdRoute = AppResidentsIdRouteImport.update({
+  id: '/residents/$id',
+  path: '/residents/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVisitorsIndexRoute = AppVisitorsIndexRouteImport.update({
+  id: '/visitors/',
+  path: '/visitors/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVisitorsIdRoute = AppVisitorsIdRouteImport.update({
+  id: '/visitors/$id',
+  path: '/visitors/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVisitorsNewRoute = AppVisitorsNewRouteImport.update({
+  id: '/visitors/new',
+  path: '/visitors/new',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,7 +175,25 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/devices': typeof AppDevicesRoute
+  '/app/help': typeof AppHelpRoute
+  '/app/logs': typeof AppLogsRoute
+  '/app/monitor': typeof AppMonitorRoute
+  '/app/my-pass': typeof AppMyPassRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/personnel': typeof AppPersonnelRoute
+  '/app/profile': typeof AppProfileRoute
+  '/app/properties': typeof AppPropertiesRoute
+  '/app/reports': typeof AppReportsRoute
+  '/app/scanner': typeof AppScannerRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/residents/$id': typeof AppResidentsIdRoute
+  '/app/visitors/$id': typeof AppVisitorsIdRoute
+  '/app/visitors/new': typeof AppVisitorsNewRoute
+  '/app/residents/': typeof AppResidentsIndexRoute
+  '/app/visitors/': typeof AppVisitorsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,7 +202,25 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/devices': typeof AppDevicesRoute
+  '/app/help': typeof AppHelpRoute
+  '/app/logs': typeof AppLogsRoute
+  '/app/monitor': typeof AppMonitorRoute
+  '/app/my-pass': typeof AppMyPassRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/personnel': typeof AppPersonnelRoute
+  '/app/profile': typeof AppProfileRoute
+  '/app/properties': typeof AppPropertiesRoute
+  '/app/reports': typeof AppReportsRoute
+  '/app/scanner': typeof AppScannerRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app': typeof AppIndexRoute
+  '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/residents/$id': typeof AppResidentsIdRoute
+  '/app/visitors/$id': typeof AppVisitorsIdRoute
+  '/app/visitors/new': typeof AppVisitorsNewRoute
+  '/app/residents': typeof AppResidentsIndexRoute
+  '/app/visitors': typeof AppVisitorsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,7 +231,25 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/app/devices': typeof AppDevicesRoute
+  '/app/help': typeof AppHelpRoute
+  '/app/logs': typeof AppLogsRoute
+  '/app/monitor': typeof AppMonitorRoute
+  '/app/my-pass': typeof AppMyPassRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/personnel': typeof AppPersonnelRoute
+  '/app/profile': typeof AppProfileRoute
+  '/app/properties': typeof AppPropertiesRoute
+  '/app/reports': typeof AppReportsRoute
+  '/app/scanner': typeof AppScannerRoute
+  '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
+  '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/residents/$id': typeof AppResidentsIdRoute
+  '/app/visitors/$id': typeof AppVisitorsIdRoute
+  '/app/visitors/new': typeof AppVisitorsNewRoute
+  '/app/residents/': typeof AppResidentsIndexRoute
+  '/app/visitors/': typeof AppVisitorsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,7 +261,25 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/devices'
+    | '/app/help'
+    | '/app/logs'
+    | '/app/monitor'
+    | '/app/my-pass'
+    | '/app/notifications'
+    | '/app/personnel'
+    | '/app/profile'
+    | '/app/properties'
+    | '/app/reports'
+    | '/app/scanner'
+    | '/app/settings'
     | '/app/'
+    | '/api/public/device'
+    | '/app/residents/$id'
+    | '/app/visitors/$id'
+    | '/app/visitors/new'
+    | '/app/residents/'
+    | '/app/visitors/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,7 +288,25 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/devices'
+    | '/app/help'
+    | '/app/logs'
+    | '/app/monitor'
+    | '/app/my-pass'
+    | '/app/notifications'
+    | '/app/personnel'
+    | '/app/profile'
+    | '/app/properties'
+    | '/app/reports'
+    | '/app/scanner'
+    | '/app/settings'
     | '/app'
+    | '/api/public/device'
+    | '/app/residents/$id'
+    | '/app/visitors/$id'
+    | '/app/visitors/new'
+    | '/app/residents'
+    | '/app/visitors'
   id:
     | '__root__'
     | '/'
@@ -118,7 +316,25 @@ export interface FileRouteTypes {
     | '/login'
     | '/reset-password'
     | '/unauthorized'
+    | '/app/devices'
+    | '/app/help'
+    | '/app/logs'
+    | '/app/monitor'
+    | '/app/my-pass'
+    | '/app/notifications'
+    | '/app/personnel'
+    | '/app/profile'
+    | '/app/properties'
+    | '/app/reports'
+    | '/app/scanner'
+    | '/app/settings'
     | '/app/'
+    | '/api/public/device'
+    | '/app/residents/$id'
+    | '/app/visitors/$id'
+    | '/app/visitors/new'
+    | '/app/residents/'
+    | '/app/visitors/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,6 +345,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
+  ApiPublicDeviceRoute: typeof ApiPublicDeviceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -189,15 +406,175 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/devices': {
+      id: '/app/devices'
+      path: '/devices'
+      fullPath: '/app/devices'
+      preLoaderRoute: typeof AppDevicesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/help': {
+      id: '/app/help'
+      path: '/help'
+      fullPath: '/app/help'
+      preLoaderRoute: typeof AppHelpRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/logs': {
+      id: '/app/logs'
+      path: '/logs'
+      fullPath: '/app/logs'
+      preLoaderRoute: typeof AppLogsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/monitor': {
+      id: '/app/monitor'
+      path: '/monitor'
+      fullPath: '/app/monitor'
+      preLoaderRoute: typeof AppMonitorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/my-pass': {
+      id: '/app/my-pass'
+      path: '/my-pass'
+      fullPath: '/app/my-pass'
+      preLoaderRoute: typeof AppMyPassRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/personnel': {
+      id: '/app/personnel'
+      path: '/personnel'
+      fullPath: '/app/personnel'
+      preLoaderRoute: typeof AppPersonnelRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/properties': {
+      id: '/app/properties'
+      path: '/properties'
+      fullPath: '/app/properties'
+      preLoaderRoute: typeof AppPropertiesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/reports': {
+      id: '/app/reports'
+      path: '/reports'
+      fullPath: '/app/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/scanner': {
+      id: '/app/scanner'
+      path: '/scanner'
+      fullPath: '/app/scanner'
+      preLoaderRoute: typeof AppScannerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/public/device': {
+      id: '/api/public/device'
+      path: '/api/public/device'
+      fullPath: '/api/public/device'
+      preLoaderRoute: typeof ApiPublicDeviceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app/residents/': {
+      id: '/app/residents/'
+      path: '/residents'
+      fullPath: '/app/residents/'
+      preLoaderRoute: typeof AppResidentsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/residents/$id': {
+      id: '/app/residents/$id'
+      path: '/residents/$id'
+      fullPath: '/app/residents/$id'
+      preLoaderRoute: typeof AppResidentsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/visitors/': {
+      id: '/app/visitors/'
+      path: '/visitors'
+      fullPath: '/app/visitors/'
+      preLoaderRoute: typeof AppVisitorsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/visitors/$id': {
+      id: '/app/visitors/$id'
+      path: '/visitors/$id'
+      fullPath: '/app/visitors/$id'
+      preLoaderRoute: typeof AppVisitorsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/visitors/new': {
+      id: '/app/visitors/new'
+      path: '/visitors/new'
+      fullPath: '/app/visitors/new'
+      preLoaderRoute: typeof AppVisitorsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
+  AppDevicesRoute: typeof AppDevicesRoute
+  AppHelpRoute: typeof AppHelpRoute
+  AppLogsRoute: typeof AppLogsRoute
+  AppMonitorRoute: typeof AppMonitorRoute
+  AppMyPassRoute: typeof AppMyPassRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppPersonnelRoute: typeof AppPersonnelRoute
+  AppProfileRoute: typeof AppProfileRoute
+  AppPropertiesRoute: typeof AppPropertiesRoute
+  AppReportsRoute: typeof AppReportsRoute
+  AppScannerRoute: typeof AppScannerRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppResidentsIdRoute: typeof AppResidentsIdRoute
+  AppVisitorsIdRoute: typeof AppVisitorsIdRoute
+  AppVisitorsNewRoute: typeof AppVisitorsNewRoute
+  AppResidentsIndexRoute: typeof AppResidentsIndexRoute
+  AppVisitorsIndexRoute: typeof AppVisitorsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppDevicesRoute: AppDevicesRoute,
+  AppHelpRoute: AppHelpRoute,
+  AppLogsRoute: AppLogsRoute,
+  AppMonitorRoute: AppMonitorRoute,
+  AppMyPassRoute: AppMyPassRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppPersonnelRoute: AppPersonnelRoute,
+  AppProfileRoute: AppProfileRoute,
+  AppPropertiesRoute: AppPropertiesRoute,
+  AppReportsRoute: AppReportsRoute,
+  AppScannerRoute: AppScannerRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppResidentsIdRoute: AppResidentsIdRoute,
+  AppVisitorsIdRoute: AppVisitorsIdRoute,
+  AppVisitorsNewRoute: AppVisitorsNewRoute,
+  AppResidentsIndexRoute: AppResidentsIndexRoute,
+  AppVisitorsIndexRoute: AppVisitorsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -210,6 +587,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   UnauthorizedRoute: UnauthorizedRoute,
+  ApiPublicDeviceRoute: ApiPublicDeviceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
