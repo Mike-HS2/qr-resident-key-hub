@@ -8,6 +8,13 @@
       "when": 1792763969187,
       "tag": "0000_smartlock_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792765293068,
+      "tag": "0001_fix_verify_access_ambiguity",
+      "breakpoints": true
     }
   ]
 }
