@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Activity, CheckCircle2, XCircle, Users, KeyRound, Ticket, Cpu, Building2, QrCode, ArrowRight, Bell } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth, isStaffRole, isAdminRole } from "@/lib/auth";
+import { useAuth, isAdminRole } from "@/lib/auth";
 import { fmtDate, credentialStatus } from "@/lib/format";
 import { PageHeader, StatCard, EmptyState, Card, Loading, StatusBadge } from "@/components/app/ui";
 import { EventTable, EVENT_SELECT, type EventRow } from "@/components/app/EventTable";
@@ -141,4 +141,3 @@ function ResidentHome() {
   );
 }
 
-export { isStaffRole };
