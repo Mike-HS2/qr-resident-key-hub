@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Security-critical logic (QR verification, credentials, visitor passes, unlock commands) lives in SECURITY DEFINER Postgres functions with explicit role checks; the UI never decides access.
+- Property-level roles live in property_memberships; only super_admin lives in user_roles.
+- Only token hashes are stored; resident QR tokens are short-lived scan tokens issued per credential.
