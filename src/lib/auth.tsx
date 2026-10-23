@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!allProps.length) return;
     const saved = typeof window !== "undefined" ? window.localStorage.getItem("sl-active-property") : null;
     if (activePropertyId && allProps.some((p) => p.id === activePropertyId)) return;
-    setActive(saved && allProps.some((p) => p.id === saved) ? saved : allProps[0].id);
+    setActive(saved && allProps.some((p) => p.id === saved) ? saved : (allProps[0]?.id ?? null));
   }, [allProps, activePropertyId]);
 
   const value = useMemo<AuthValue>(() => {

@@ -21,7 +21,7 @@ export function SetupGate() {
     setBusy(true);
     const { error } = await supabase.rpc("claim_initial_super_admin");
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success("You are now the system administrator");
     await refresh();
   }

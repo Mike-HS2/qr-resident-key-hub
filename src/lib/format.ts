@@ -94,6 +94,6 @@ export function errMsg(e: unknown): string {
     cannot_change_self: "You can't change your own account status.",
     rate_limited: "Too many requests. Please wait a moment.",
   };
-  for (const k of Object.keys(map)) if (m.includes(k)) return map[k];
+  for (const [k, v] of Object.entries(map)) if (m.includes(k)) return v;
   return m;
 }

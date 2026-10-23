@@ -73,7 +73,7 @@ function AppLayout() {
   return <Shell />;
 }
 
-function Nav({ onNavigate }: { onNavigate?: () => void }) {
+function Nav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const { propertyRole, role } = useAuth();
   const r = propertyRole ?? role!;
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -100,7 +100,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
                 return (
                   <li key={i.to}>
                     <Link
-                      to={i.to}
+                      to={i.to as "/app"}
                       onClick={onNavigate}
                       className={cn(
                         "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
@@ -124,7 +124,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function SidebarInner({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarInner({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const navigate = useNavigate();
   return (
     <div className="flex h-full flex-col bg-sidebar">
@@ -162,18 +162,18 @@ function Shell() {
             <SheetContent side="left" className="w-64 border-0 p-0"><SidebarInner onNavigate={() => setOpen(false)} /></SheetContent>
           </Sheet>
           {properties.length > 0 && (
-            <Select value={activePropertyId ?? undefined} onValueChange={setActivePropertyId}>
+            <Select value={activePropertyId ?? ""} onValueChange={setActivePropertyId}>
               <SelectTrigger className="h-9 w-[200px] sm:w-[260px]"><SelectValue placeholder="Select property" /></SelectTrigger>
               <SelectContent>{properties.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
             </Select>
           )}
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <div className="text-sm font-medium leading-tight">{user?.user_metadata?.full_name || user?.email}</div>
+              <div className="text-sm font-medium leading-tight">{user?.user_metadata?.["full_name"] || user?.email}</div>
               <div className="text-xs text-muted-foreground">{ROLE_LABEL[(propertyRole ?? role)!]}</div>
             </div>
-            <Link to="/app/profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
-              {(user?.email ?? "?")[0].toUpperCase()}
+            <Link to="/app" className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
+              {(user?.email ?? "?").charAt(0).toUpperCase()}
             </Link>
           </div>
         </header>

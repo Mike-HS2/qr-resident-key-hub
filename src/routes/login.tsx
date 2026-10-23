@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (s: Record<string, unknown>) => ({ mode: s.mode === "signup" ? ("signup" as const) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { mode?: "signup" } => (s["mode"] === "signup" ? { mode: "signup" } : {}),
   head: () => ({
     meta: [
       { title: "Sign in — SmartLock" },
@@ -36,7 +36,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; fullName?: string }>({});
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const { session, loading } = useAuth();
@@ -46,11 +46,11 @@ function LoginPage() {
     if (!loading && session) navigate({ to: "/app" });
   }, [session, loading, navigate]);
 
-  async function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent): Promise<void> {
     e.preventDefault();
     const r = schema.safeParse({ email, password, fullName });
     if (!r.success) {
-      setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path[0], i.message])));
+      setErrors(Object.fromEntries(r.error.issues.map((i) => [i.path[0], i.message])) as typeof errors);
       return;
     }
     if (signup && fullName.trim().length < 2) {
@@ -66,12 +66,12 @@ function LoginPage() {
         options: { emailRedirectTo: window.location.origin + "/app", data: { full_name: fullName.trim() } },
       });
       setBusy(false);
-      if (error) return toast.error(error.message);
+      if (error) { toast.error(error.message); return; }
       setSent(true);
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return toast.error(error.message === "Invalid login credentials" ? "Incorrect email or password." : error.message);
+      if (error) { toast.error(error.message === "Invalid login credentials" ? "Incorrect email or password." : error.message); return; }
       navigate({ to: "/app" });
     }
   }
