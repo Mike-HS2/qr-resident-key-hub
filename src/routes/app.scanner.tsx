@@ -42,51 +42,77 @@ function Scanner() {
   const [busy, setBusy] = useState(false);
   const [manual, setManual] = useState("");
   const scanner = useRef<Html5QrcodeT | null>(null);
+  const lifecycle = useRef(0);
+  const requestVersion = useRef(0);
+  const [starting, setStarting] = useState(false);
   const lock = useRef(false);
   const apRef = useRef(apId);
   apRef.current = apId;
 
   useEffect(() => {
-    if (aps?.length && !aps.some((a) => a.id === apId)) setApId(aps.find((a) => a.status === "enabled")?.id ?? aps[0]!.id);
+    if (aps && !aps.some((a) => a.id === apId)) setApId(aps.find((a) => a.status === "enabled")?.id ?? aps[0]?.id ?? "");
+    setResult(null);
+    lock.current = false;
+    ++requestVersion.current;
+    setBusy(false);
   }, [aps, apId]);
 
-  useEffect(() => () => { scanner.current?.stop().catch(() => {}); }, []);
+  useEffect(() => () => { ++lifecycle.current; ++requestVersion.current; scanner.current?.stop().catch(() => {}); }, []);
 
   async function verify(token: string, method: "qr" | "manual_token") {
     if (lock.current || !apRef.current) return;
     lock.current = true;
+    const request = ++requestVersion.current;
     setBusy(true);
-    const { data, error } = await supabase.rpc("verify_access", { _token: token, _access_point: apRef.current, _method: method });
-    setBusy(false);
-    if (error) { toast.error(errMsg(error)); lock.current = false; return; }
-    setResult(data as unknown as Result);
-    scanner.current?.pause(true);
+    try {
+      const { data, error } = await supabase.rpc("verify_access", { _token: token, _access_point: apRef.current, _method: method });
+      if (request !== requestVersion.current) return;
+      if (error) throw error;
+      setResult(data as unknown as Result);
+      try { if (scanner.current?.isScanning) scanner.current.pause(true); } catch { /* camera stopped during verification */ }
+    } catch (error) {
+      if (request !== requestVersion.current) return;
+      toast.error(errMsg(error));
+      lock.current = false;
+    } finally {
+      if (request === requestVersion.current) setBusy(false);
+    }
   }
 
-  async function start() {
+  async function start(cameraId = camId) {
+    const operation = ++lifecycle.current;
+    setStarting(true);
     setCamErr(null);
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
       const cams = await Html5Qrcode.getCameras();
+      if (operation !== lifecycle.current) return;
       if (!cams.length) throw new Error("No camera found on this device.");
       setCameras(cams.map((c) => ({ id: c.id, label: c.label || "Camera" })));
-      const chosen = camId || cams.find((c) => /back|rear|environment/i.test(c.label))?.id || cams[0]!.id;
+      const chosen = cams.find((c) => c.id === cameraId)?.id || cams.find((c) => /back|rear|environment/i.test(c.label))?.id || cams[0]?.id;
+      if (!chosen) throw new Error("No camera found on this device.");
       setCamId(chosen);
       if (!scanner.current) scanner.current = new Html5Qrcode("qr-reader", { verbose: false });
       await scanner.current.start(chosen, { fps: 10, qrbox: { width: 240, height: 240 } }, (text) => verify(text, "qr"), () => {});
+      if (operation !== lifecycle.current) { await scanner.current.stop(); return; }
       setRunning(true);
     } catch (e) {
       const m = (e as Error)?.message ?? String(e);
-      setCamErr(/permission|NotAllowed/i.test(m) ? "Camera permission was denied. Allow camera access in your browser settings and try again." : m);
+      if (operation === lifecycle.current) setCamErr(/permission|NotAllowed/i.test(m) ? "Camera permission was denied. Allow camera access in your browser settings and try again." : m);
+    } finally {
+      if (operation === lifecycle.current) setStarting(false);
     }
   }
 
   async function stop() {
+    ++lifecycle.current;
+    setStarting(false);
     try { await scanner.current?.stop(); } catch { /* already stopped */ }
     setRunning(false);
   }
 
   function next() {
+    if (busy) return;
     setResult(null);
     lock.current = false;
     try { scanner.current?.resume(); } catch { /* not paused */ }
@@ -110,13 +136,13 @@ function Scanner() {
             {cameras.length > 1 && (
               <div className="min-w-[180px] space-y-1.5">
                 <Label>Camera</Label>
-                <Select value={camId} onValueChange={async (v) => { setCamId(v); if (running) { await stop(); setTimeout(start, 100); } }}>
+                <Select value={camId} disabled={starting} onValueChange={async (v) => { setCamId(v); if (running) { await stop(); await start(v); } }}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{cameras.map((c) => <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             )}
-            {running ? <Button variant="outline" onClick={stop}><CameraOff className="mr-1 h-4 w-4" />Stop camera</Button> : <Button onClick={start} disabled={!apId}><Camera className="mr-1 h-4 w-4" />Start camera</Button>}
+            {running ? <Button variant="outline" onClick={stop}><CameraOff className="mr-1 h-4 w-4" />Stop camera</Button> : <Button onClick={() => start()} disabled={!apId || starting}><Camera className="mr-1 h-4 w-4" />{starting ? "Starting…" : "Start camera"}</Button>}
           </div>
           <div className="relative overflow-hidden rounded-2xl border bg-sidebar">
             <div id="qr-reader" className="aspect-[4/3] w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
@@ -124,7 +150,7 @@ function Scanner() {
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-sidebar-foreground">
                 <Camera className="h-10 w-10 opacity-60" />
                 <p className="mt-3 text-sm">{camErr ?? "Start the camera, then hold the QR code inside the frame."}</p>
-                {camErr && <Button size="sm" className="mt-3" onClick={start}>Retry</Button>}
+                {camErr && <Button size="sm" className="mt-3" disabled={starting} onClick={() => start()}>Retry</Button>}
               </div>
             )}
             <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-card/90 px-3 py-1 text-xs font-medium">
