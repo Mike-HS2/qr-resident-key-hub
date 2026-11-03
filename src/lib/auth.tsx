@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -10,6 +11,7 @@ type AuthValue = {
   session: Session | null;
   user: User | null;
   loading: boolean;
+  error: string | null;
   ctx: Ctx | null;
   refresh: () => Promise<void>;
   /** highest role across properties */
@@ -26,6 +28,10 @@ const AuthContext = createContext<AuthValue | null>(null);
 const RANK: Role[] = ["resident", "security_guard", "property_admin", "super_admin"];
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const version = useRef(0);
+  const identity = useRef<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [ctx, setCtx] = useState<Ctx | null>(null);
@@ -33,41 +39,78 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [activePropertyId, setActive] = useState<string | null>(null);
 
   const loadCtx = useCallback(async (s: Session | null) => {
+    const request = ++version.current;
+    setError(null);
     if (!s) {
       setCtx(null);
       setAllProps([]);
+      setActive(null);
+      setLoading(false);
       return;
     }
-    const { data } = await supabase.rpc("my_context");
-    const c = (data as unknown as Ctx) ?? { is_super_admin: false, account_status: null, memberships: [] };
-    setCtx(c);
-    if (c.is_super_admin) {
-      const { data: p } = await supabase.from("properties").select("id,name,timezone").order("name");
-      setAllProps(p ?? []);
-    } else {
-      const seen = new Map<string, { id: string; name: string; timezone: string }>();
-      c.memberships.forEach((m) => seen.set(m.property_id, { id: m.property_id, name: m.property_name, timezone: m.timezone }));
-      setAllProps([...seen.values()]);
+    try {
+      const { data, error: contextError } = await supabase.rpc("my_context");
+      if (contextError || !data) throw contextError ?? new Error("Missing account context");
+      const c = data as unknown as Ctx;
+      let props: { id: string; name: string; timezone: string }[];
+      if (c.is_super_admin) {
+        const { data: p, error: propertyError } = await supabase.from("properties").select("id,name,timezone").order("name");
+        if (propertyError) throw propertyError;
+        props = p ?? [];
+      } else {
+        const seen = new Map<string, { id: string; name: string; timezone: string }>();
+        c.memberships.forEach((m) => seen.set(m.property_id, { id: m.property_id, name: m.property_name, timezone: m.timezone }));
+        props = [...seen.values()];
+      }
+      if (request !== version.current) return;
+      setCtx(c);
+      setAllProps(props);
+    } catch {
+      if (request === version.current) setError("Your account couldn't be loaded. Please try again.");
+    } finally {
+      if (request === version.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
+    let disposed = false;
+    let receivedEvent = false;
+    const apply = (s: Session | null) => {
+      if (disposed) return;
+      const id = s?.user.id ?? null;
+      if (identity.current !== id) {
+        queryClient.clear();
+        setCtx(null);
+        setAllProps([]);
+        setActive(null);
+        setLoading(!!s);
+        identity.current = id;
+      }
       setSession(s);
-      setTimeout(() => {
-        loadCtx(s).finally(() => setLoading(false));
-      }, 0);
+      void loadCtx(s);
+    };
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      receivedEvent = true;
+      if (event === "TOKEN_REFRESHED") { setSession(s); return; }
+      // Invalidate pending context immediately; defer RPC calls out of the auth callback.
+      ++version.current;
+      setTimeout(() => apply(s), 0);
     });
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      loadCtx(data.session).finally(() => setLoading(false));
+      if (!receivedEvent) apply(data.session);
+    }).catch(() => {
+      if (!disposed && !receivedEvent) {
+        setError("Sign-in couldn't be checked. Please try again.");
+        setLoading(false);
+      }
     });
-    return () => sub.subscription.unsubscribe();
-  }, [loadCtx]);
+    return () => { disposed = true; ++version.current; sub.subscription.unsubscribe(); };
+  }, [loadCtx, queryClient]);
 
   useEffect(() => {
-    if (!allProps.length) return;
-    const saved = typeof window !== "undefined" ? window.localStorage.getItem("sl-active-property") : null;
+    if (!allProps.length) { setActive(null); return; }
+    let saved: string | null = null;
+    try { saved = window.localStorage.getItem("sl-active-property"); } catch { /* storage may be disabled */ }
     if (activePropertyId && allProps.some((p) => p.id === activePropertyId)) return;
     setActive(saved && allProps.some((p) => p.id === saved) ? saved : (allProps[0]?.id ?? null));
   }, [allProps, activePropertyId]);
@@ -88,6 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       session,
       user: session?.user ?? null,
       loading,
+      error,
       ctx,
       refresh: () => loadCtx(session),
       role,
@@ -95,12 +139,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       activePropertyId,
       setActivePropertyId: (id) => {
         setActive(id);
-        window.localStorage.setItem("sl-active-property", id);
+        try { window.localStorage.setItem("sl-active-property", id); } catch { /* selection still works without storage */ }
       },
       activeProperty,
       propertyRole,
     };
-  }, [session, loading, ctx, allProps, activePropertyId, loadCtx]);
+  }, [session, loading, error, ctx, allProps, activePropertyId, loadCtx]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
