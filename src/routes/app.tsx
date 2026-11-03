@@ -65,6 +65,8 @@ function AppLayout() {
     if (!auth.loading && !auth.session) navigate({ to: "/login" });
   }, [auth.loading, auth.session, navigate]);
 
+  if (auth.error) return <div className="flex min-h-screen flex-col items-center justify-center gap-4"><p role="alert">{auth.error}</p><Button onClick={() => auth.refresh()}>Try again</Button></div>;
+
   if (auth.loading || !auth.session)
     return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
 
@@ -75,7 +77,7 @@ function AppLayout() {
 
 function Nav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   const { propertyRole, role } = useAuth();
-  const r = propertyRole ?? role!;
+  const r = propertyRole ?? role;
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
   const { data: unread } = useQuery({
@@ -89,7 +91,7 @@ function Nav({ onNavigate }: { onNavigate?: (() => void) | undefined }) {
   return (
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
       {SECTIONS.map((s) => {
-        const items = s.items.filter((i) => i.roles.includes(r));
+        const items = s.items.filter((i) => r && i.roles.includes(r));
         if (!items.length) return null;
         return (
           <div key={s.title}>
@@ -170,7 +172,7 @@ function Shell() {
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden text-right sm:block">
               <div className="text-sm font-medium leading-tight">{user?.user_metadata?.["full_name"] || user?.email}</div>
-              <div className="text-xs text-muted-foreground">{ROLE_LABEL[(propertyRole ?? role)!]}</div>
+              <div className="text-xs text-muted-foreground">{propertyRole ?? role ? ROLE_LABEL[propertyRole ?? role ?? "resident"] : ""}</div>
             </div>
             <Link to="/app/profile" className="flex h-9 w-9 items-center justify-center rounded-full bg-accent font-semibold text-primary">
               {(user?.email ?? "?").charAt(0).toUpperCase()}

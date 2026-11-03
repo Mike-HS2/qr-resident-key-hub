@@ -4,3 +4,5 @@
 - [x] App shell with role-aware sidebar, property switcher, overview metrics
 - [x] Screens: scanner, my pass (rotating QR), visitors, logs + live monitor, residents (+invite), properties/units/entrances, devices, personnel, notifications, reports, settings, profile, help
 - [x] Device integration endpoint (/api/public/device) calling device_api
+- [ ] Audit and fix sign-in/session and QR-access errors
+- [ ] Run regression tests and verify main pages and access flows

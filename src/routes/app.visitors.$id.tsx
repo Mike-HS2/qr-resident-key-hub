@@ -16,20 +16,23 @@ export const Route = createFileRoute("/app/visitors/$id")({ component: () => <Ne
 function PassDetail() {
   const { id } = Route.useParams();
   const { activeProperty, propertyRole, user } = useAuth();
-  const tz = activeProperty!.timezone;
+  const tz = activeProperty?.timezone;
   const qc = useQueryClient();
   const [token, setToken] = useState<string | null>(null);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["visitor", id],
     queryFn: async () => {
       const [v, e] = await Promise.all([
         supabase.from("visitor_passes").select("*,access_points(name),creator:profiles!visitor_passes_created_by_fkey(full_name)").eq("id", id).maybeSingle(),
         supabase.from("access_events").select(EVENT_SELECT).eq("visitor_pass_id", id).order("created_at", { ascending: false }),
       ]);
+      if (v.error) throw v.error;
+      if (e.error) throw e.error;
       return { pass: v.data, events: (e.data ?? []) as unknown as EventRow[] };
     },
   });
   if (isLoading) return <Loading />;
+  if (isError) return <EmptyState icon={Ticket} title="Couldn't load this pass" action={<Button onClick={() => refetch()}>Try again</Button>} />;
   const v = data?.pass;
   if (!v) return <EmptyState icon={Ticket} title="Pass not found" text="It doesn't exist or you don't have access." />;
   const eff = visitorPassStatus(v);
@@ -78,7 +81,7 @@ function PassDetail() {
           </dl>
         </Card>
         <div>
-          {token ? <VisitorQr token={token} name={v.visitor_name} /> : (admin || owner) && live ? (
+          {token && live ? <VisitorQr token={token} name={v.visitor_name} /> : (admin || owner) && live ? (
             <Card title="QR code">
               <p className="mb-3 text-sm text-muted-foreground">Codes are shown only once. Generate a new code to share again — the previous code stops working.</p>
               <Button variant="outline" onClick={rotate}><QrCode className="mr-1 h-4 w-4" />Generate new code</Button>
@@ -87,7 +90,7 @@ function PassDetail() {
         </div>
       </div>
       <h2 className="mb-3 mt-8 font-display text-lg font-semibold">Visit activity</h2>
-      {data.events.length ? <EventTable rows={data.events} tz={tz} /> : <p className="text-sm text-muted-foreground">No scans yet.</p>}
+      {data?.events.length ? <EventTable rows={data.events} tz={tz} /> : <p className="text-sm text-muted-foreground">No scans yet.</p>}
     </div>
   );
 }
