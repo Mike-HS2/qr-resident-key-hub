@@ -13,3 +13,5 @@
 - Security-critical logic (QR verification, credentials, visitor passes, unlock commands) lives in SECURITY DEFINER Postgres functions with explicit role checks; the UI never decides access.
 - Property-level roles live in property_memberships; only super_admin lives in user_roles.
 - Only token hashes are stored; resident QR tokens are short-lived scan tokens issued per credential.
+- AuthProvider versions account lookups and clears query caches on identity changes so stale responses cannot restore another account's state.
+- Content routes define their own metadata, using pageHead for console pages to keep share metadata consistent.
