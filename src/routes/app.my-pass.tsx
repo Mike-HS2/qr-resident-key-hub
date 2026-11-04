@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export const Route = createFileRoute("/app/my-pass")({ component: MyPass });
+export const Route = createFileRoute("/app/my-pass")({
+  head: () => pageHead("My Access Pass", "Your short-lived SmartLock resident QR access pass."), component: MyPass });
 
 function MyPass() {
   const { user, activeProperty } = useAuth();

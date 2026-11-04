@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -11,7 +12,8 @@ import { DailyChart, HourlyChart, SplitChart, fillDays, type Stats } from "@/com
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export const Route = createFileRoute("/app/")({ component: Overview });
+export const Route = createFileRoute("/app/")({
+  head: () => pageHead("Overview", "SmartLock property access overview and recent activity."), component: Overview });
 
 function Overview() {
   const { activeProperty, propertyRole } = useAuth();

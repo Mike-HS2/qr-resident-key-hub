@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +12,8 @@ import { EventTable, EVENT_SELECT, type EventRow } from "@/components/app/EventT
 import { VisitorQr } from "@/components/app/VisitorQr";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/app/visitors/$id")({ component: () => <NeedProperty><PassDetail /></NeedProperty> });
+export const Route = createFileRoute("/app/visitors/$id")({
+  head: () => pageHead("Visitor Pass Details", "View a visitor pass and its entrance activity."), component: () => <NeedProperty><PassDetail /></NeedProperty> });
 
 function PassDetail() {
   const { id } = Route.useParams();

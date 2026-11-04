@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/app/devices")({
+  head: () => pageHead("Doors and Devices", "Monitor SmartLock door controllers and device settings."),
   component: () => <RequireRole roles={["super_admin", "property_admin", "security_guard"]}><NeedProperty><Devices /></NeedProperty></RequireRole>,
 });
 

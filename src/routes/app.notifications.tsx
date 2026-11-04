@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,7 +10,8 @@ import { PageHeader, EmptyState, Loading } from "@/components/app/ui";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/app/notifications")({ component: Notifications });
+export const Route = createFileRoute("/app/notifications")({
+  head: () => pageHead("Notifications", "Review your SmartLock account and access notifications."), component: Notifications });
 
 function Notifications() {
   const { user } = useAuth();

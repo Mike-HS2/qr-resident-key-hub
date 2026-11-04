@@ -1,8 +1,10 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader, Card } from "@/components/app/ui";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-export const Route = createFileRoute("/app/help")({ component: Help });
+export const Route = createFileRoute("/app/help")({
+  head: () => pageHead("Help and Support", "Find answers to SmartLock access and credential questions."), component: Help });
 
 const faqs = [
   ["My QR code was rejected as expired", "Resident codes change every minute for security. Open My Access Pass and let the code refresh, then scan again."],

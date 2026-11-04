@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/scanner")({
+  head: () => pageHead("QR Scanner", "Verify resident and visitor QR access at an entrance."),
   component: () => (
     <RequireRole roles={["super_admin", "property_admin", "security_guard"]}>
       <NeedProperty><Scanner /></NeedProperty>

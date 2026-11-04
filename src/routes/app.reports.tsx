@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Activity, CheckCircle2, XCircle, Ticket } from "lucide-react";
 
 export const Route = createFileRoute("/app/reports")({
+  head: () => pageHead("Reports and Analytics", "Review property access analytics and export reports."),
   component: () => <RequireRole roles={["super_admin", "property_admin"]}><NeedProperty><Reports /></NeedProperty></RequireRole>,
 });
 
