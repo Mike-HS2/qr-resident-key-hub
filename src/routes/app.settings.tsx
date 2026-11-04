@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/app/settings")({
+  head: () => pageHead("Settings", "Manage property access policies and system settings."),
   component: () => <RequireRole roles={["super_admin", "property_admin"]}><NeedProperty><Settings /></NeedProperty></RequireRole>,
 });
 

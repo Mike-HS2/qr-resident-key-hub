@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -13,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/app/residents/")({
+  head: () => pageHead("Residents", "Manage residents and their property assignments."),
   component: () => <RequireRole roles={["super_admin", "property_admin"]}><NeedProperty><Residents /></NeedProperty></RequireRole>,
 });
 const PAGE = 20;

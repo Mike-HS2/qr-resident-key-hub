@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -9,21 +10,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const Route = createFileRoute("/app/profile")({ component: Profile });
+export const Route = createFileRoute("/app/profile")({
+  head: () => pageHead("My Profile", "Manage your SmartLock profile and account password."), component: Profile });
 
 function Profile() {
   const { user, ctx } = useAuth();
-  const { data, refetch } = useQuery({ queryKey: ["me", user?.id], queryFn: async () => (await supabase.from("profiles").select("*").eq("id", user!.id).single()).data });
+  const { data, refetch, isError } = useQuery({ queryKey: ["me", user?.id], enabled: !!user, queryFn: async () => {
+    if (!user) return null;
+    const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).single();
+    if (error) throw error;
+    return data;
+  } });
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [cur, setCur] = useState("");
   const [pw, setPw] = useState("");
   useEffect(() => { if (data) { setName(data.full_name); setPhone(data.phone ?? ""); } }, [data]);
+  if (isError) return <div role="alert">Couldn't load your profile. <Button variant="outline" onClick={() => refetch()}>Try again</Button></div>;
   if (!data) return <Loading />;
   async function save() {
+    if (!user) return;
     if (name.trim().length < 2) return void toast.error("Enter your full name");
     if (phone && !/^[+\d\s()-]{6,20}$/.test(phone)) return void toast.error("Enter a valid phone number");
-    const { error } = await supabase.from("profiles").update({ full_name: name.trim(), phone: phone.trim() || null }).eq("id", user!.id);
+    const { error } = await supabase.from("profiles").update({ full_name: name.trim(), phone: phone.trim() || null }).eq("id", user.id);
     if (error) return void toast.error(error.message);
     await supabase.auth.updateUser({ data: { full_name: name.trim() } });
     toast.success("Profile saved"); refetch();

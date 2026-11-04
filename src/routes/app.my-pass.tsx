@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +15,8 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export const Route = createFileRoute("/app/my-pass")({ component: MyPass });
+export const Route = createFileRoute("/app/my-pass")({
+  head: () => pageHead("My Access Pass", "Your short-lived SmartLock resident QR access pass."), component: MyPass });
 
 function MyPass() {
   const { user, activeProperty } = useAuth();
@@ -46,29 +48,30 @@ function MyPass() {
   const [tokErr, setTokErr] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const [secs, setSecs] = useState(0);
+  const credentialId = current?.id;
 
   const refreshToken = useCallback(async () => {
-    if (!current) return;
+    if (!credentialId) return;
     const version = ++request.current;
     try {
-      const { data, error } = await supabase.rpc("issue_scan_token", { _cred: current.id });
+      const { data, error } = await supabase.rpc("issue_scan_token", { _cred: credentialId });
       if (version !== request.current) return;
       if (error) throw error;
       setTokErr(null);
-      setToken({ ...(data as { token: string; expires_at: string }), credential_id: current.id });
+      setToken({ ...(data as { token: string; expires_at: string }), credential_id: credentialId });
     } catch (error) {
       if (version !== request.current) return;
       setTokErr(errMsg(error)); setToken(null);
     }
-  }, [current?.id]);
+  }, [credentialId]);
 
   useEffect(() => {
     setToken(null); setTokErr(null); setFull(false);
-    if (!current) return;
+    if (!credentialId) return;
     refreshToken();
     const t = setInterval(refreshToken, 60000);
     return () => { clearInterval(t); ++request.current; };
-  }, [refreshToken]);
+  }, [credentialId, refreshToken]);
 
   useEffect(() => {
     const tick = () => setSecs(token ? Math.max(0, Math.floor((new Date(token.expires_at).getTime() - Date.now()) / 1000)) : 0);

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/app/residents/$id")({
+  head: () => pageHead("Resident Details", "Manage a resident credential and entrance permissions."),
   component: () => <RequireRole roles={["super_admin", "property_admin"]}><NeedProperty><Detail /></NeedProperty></RequireRole>,
 });
 

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/app/properties")({
+  head: () => pageHead("Properties and Units", "Manage SmartLock properties, units, and entrances."),
   component: () => <RequireRole roles={["super_admin", "property_admin"]}><Properties /></RequireRole>,
 });
 

@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -8,6 +9,7 @@ import { PageHeader, RequireRole, NeedProperty, EmptyState, Loading } from "@/co
 import { EventTable, EVENT_SELECT, type EventRow } from "@/components/app/EventTable";
 
 export const Route = createFileRoute("/app/monitor")({
+  head: () => pageHead("Live Access Monitor", "Monitor the latest SmartLock entrance decisions."),
   component: () => (
     <RequireRole roles={["super_admin", "property_admin", "security_guard"]}><NeedProperty><Monitor /></NeedProperty></RequireRole>
   ),

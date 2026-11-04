@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -11,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-export const Route = createFileRoute("/app/visitors/")({ component: () => <NeedProperty><Visitors /></NeedProperty> });
+export const Route = createFileRoute("/app/visitors/")({
+  head: () => pageHead("Visitors and Passes", "Manage visitor passes and their access windows."), component: () => <NeedProperty><Visitors /></NeedProperty> });
 
 function Visitors() {
   const { activeProperty, propertyRole, user } = useAuth();

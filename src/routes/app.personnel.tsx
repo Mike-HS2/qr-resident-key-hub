@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const Route = createFileRoute("/app/personnel")({
+  head: () => pageHead("Security Personnel", "Manage property guards and administrators."),
   component: () => <RequireRole roles={["super_admin", "property_admin"]}><NeedProperty><Personnel /></NeedProperty></RequireRole>,
 });
 

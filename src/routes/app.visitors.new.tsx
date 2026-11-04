@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/app/visitors/new")({
+  head: () => pageHead("New Visitor Pass", "Create a time-limited visitor access pass."),
   component: () => <RequireRole roles={["super_admin", "property_admin", "resident"]}><NeedProperty><NewPass /></NeedProperty></RequireRole>,
 });
 

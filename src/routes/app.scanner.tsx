@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/scanner")({
+  head: () => pageHead("QR Scanner", "Verify resident and visitor QR access at an entrance."),
   component: () => (
     <RequireRole roles={["super_admin", "property_admin", "security_guard"]}>
       <NeedProperty><Scanner /></NeedProperty>
@@ -51,11 +53,15 @@ function Scanner() {
 
   useEffect(() => {
     if (aps && !aps.some((a) => a.id === apId)) setApId(aps.find((a) => a.status === "enabled")?.id ?? aps[0]?.id ?? "");
+  }, [aps, apId]);
+
+  useEffect(() => {
     setResult(null);
     lock.current = false;
     ++requestVersion.current;
     setBusy(false);
-  }, [aps, apId]);
+    try { scanner.current?.resume(); } catch { /* not paused */ }
+  }, [activeProperty?.id, apId]);
 
   useEffect(() => () => { ++lifecycle.current; ++requestVersion.current; scanner.current?.stop().catch(() => {}); }, []);
 
@@ -122,7 +128,7 @@ function Scanner() {
 
   return (
     <div>
-      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} onDone={(r) => setResult(r)} />} />
+      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} disabled={busy} onDone={(r) => { ++requestVersion.current; lock.current = true; setResult(r); try { if (scanner.current?.isScanning) scanner.current.pause(true); } catch { /* already paused */ } }} />} />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -193,21 +199,28 @@ function ResultPanel({ result, busy, onNext, tz }: { result: Result | null; busy
   );
 }
 
-function ManualOverride({ apId, onDone }: { apId: string; onDone: (r: Result) => void }) {
+function ManualOverride({ apId, onDone, disabled }: { apId: string; onDone: (r: Result) => void; disabled: boolean }) {
   const [open, setOpen] = useState(false);
   const [subject, setSubject] = useState("");
   const [reason, setReason] = useState("");
   const [decision, setDecision] = useState<"granted" | "denied">("granted");
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   async function submit() {
+    if (savingRef.current) return;
+    savingRef.current = true; setSaving(true);
+    try {
     const { data, error } = await supabase.rpc("record_manual_override", { _access_point: apId, _decision: decision, _subject: subject, _reason: reason });
     if (error) return void toast.error(errMsg(error));
     toast.success("Manual decision recorded in the audit trail");
     onDone(data as unknown as Result);
     setOpen(false); setSubject(""); setReason("");
+    } catch (error) { toast.error(errMsg(error)); }
+    finally { savingRef.current = false; setSaving(false); }
   }
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button variant="outline" disabled={!apId}><Hand className="mr-1 h-4 w-4" />Manual entry</Button></DialogTrigger>
+      <DialogTrigger asChild><Button variant="outline" disabled={!apId || disabled}><Hand className="mr-1 h-4 w-4" />Manual entry</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Record a manual entry decision</DialogTitle></DialogHeader>
         <p className="text-sm text-muted-foreground">Manual decisions are logged separately from QR verification and notify administrators.</p>
@@ -219,7 +232,7 @@ function ManualOverride({ apId, onDone }: { apId: string; onDone: (r: Result) =>
           </div>
           <div className="space-y-1.5"><Label>Reason (required)</Label><Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why is a manual decision needed?" /></div>
         </div>
-        <DialogFooter><Button onClick={submit} disabled={reason.trim().length < 5 || subject.trim().length < 2}>Record decision</Button></DialogFooter>
+        <DialogFooter><Button onClick={submit} disabled={saving || reason.trim().length < 5 || subject.trim().length < 2}>Record decision</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

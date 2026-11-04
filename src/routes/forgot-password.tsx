@@ -15,6 +15,8 @@ export const Route = createFileRoute("/forgot-password")({
       { name: "description", content: "Request a SmartLock password reset link." },
       { property: "og:title", content: "Reset password — SmartLock" },
       { property: "og:description", content: "Request a SmartLock password reset link." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Page,

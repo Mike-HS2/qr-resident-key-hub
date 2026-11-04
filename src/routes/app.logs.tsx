@@ -1,3 +1,4 @@
+import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-export const Route = createFileRoute("/app/logs")({ component: Logs });
+export const Route = createFileRoute("/app/logs")({
+  head: () => pageHead("Access Logs", "Review recorded resident and visitor access decisions."), component: Logs });
 const PAGE = 25;
 
 function Logs() {
