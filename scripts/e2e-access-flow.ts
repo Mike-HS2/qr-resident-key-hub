@@ -2,30 +2,34 @@
 // Run: NODE_PATH=node_modules bun scripts/e2e-access-flow.ts (needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY, dev server on :8080)
 import { createClient } from "@supabase/supabase-js";
 
-const URL = process.env.SUPABASE_URL!;
-const ANON = process.env.SUPABASE_PUBLISHABLE_KEY!;
-const admin = createClient(URL, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const URL = process.env.SUPABASE_URL;
+const ANON = process.env.SUPABASE_PUBLISHABLE_KEY;
+const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!URL || !ANON || !KEY) throw new Error("Missing test backend configuration");
+const admin = createClient(URL, KEY, { auth: { persistSession: false } });
 const stamp = Date.now();
 const results: [string, boolean, unknown?][] = [];
 const check = (name: string, ok: boolean, info?: unknown) => { results.push([name, ok, info]); console.log(ok ? "PASS" : "FAIL", name, ok ? "" : JSON.stringify(info)); };
+const users: string[] = [];
+const properties: string[] = [];
 
 async function mkUser(tag: string) {
   const email = `e2e-${tag}-${stamp}@example.com`;
   const { data, error } = await admin.auth.admin.createUser({ email, password: "TestPass!12345", email_confirm: true, user_metadata: { full_name: `E2E ${tag}` } });
   if (error) throw error;
+  users.push(data.user.id);
   const c = createClient(URL, ANON, { auth: { persistSession: false } });
   const s = await c.auth.signInWithPassword({ email, password: "TestPass!12345" });
   if (s.error) throw s.error;
   return { id: data.user.id, c };
 }
 
-const users: string[] = [];
 let propId = "";
 try {
   const A = await mkUser("admin"), G = await mkUser("guard"), R = await mkUser("res"), R2 = await mkUser("res2");
-  users.push(A.id, G.id, R.id, R2.id);
-  const { data: p } = await admin.from("properties").insert({ name: `E2E ${stamp}`, timezone: "Asia/Manila" }).select().single();
-  propId = p!.id;
+  const { data: p, error: pError } = await admin.from("properties").insert({ name: `E2E ${stamp}`, timezone: "Asia/Manila" }).select().single();
+  if (pError || !p) throw pError ?? new Error("Test property missing");
+  propId = p.id; properties.push(p.id);
   await admin.from("profiles").update({ account_status: "active" }).in("id", users);
   await admin.from("property_memberships").insert([
     { property_id: propId, user_id: A.id, membership_role: "property_admin" },
@@ -37,10 +41,12 @@ try {
   // admin creates units + entrances via RLS
   const u = await A.c.from("units").insert({ property_id: propId, unit_number: "12B" }).select().single();
   check("admin creates unit", !u.error, u.error);
-  const ap1 = (await A.c.from("access_points").insert({ property_id: propId, name: "Main Gate" }).select().single()).data!;
-  const ap2 = (await A.c.from("access_points").insert({ property_id: propId, name: "Staff Door", allowed_credential_types: ["visitor"] }).select().single()).data!;
-  const ap3 = (await A.c.from("access_points").insert({ property_id: propId, name: "Lobby" }).select().single()).data!;
-  await A.c.from("resident_assignments").insert({ user_id: R.id, unit_id: u.data!.id, property_id: propId });
+  if (!u.data) throw new Error("Test unit missing");
+  const ap1 = (await A.c.from("access_points").insert({ property_id: propId, name: "Main Gate" }).select().single()).data;
+  const ap2 = (await A.c.from("access_points").insert({ property_id: propId, name: "Staff Door", allowed_credential_types: ["visitor"] }).select().single()).data;
+  const ap3 = (await A.c.from("access_points").insert({ property_id: propId, name: "Lobby" }).select().single()).data;
+  if (!ap1 || !ap2 || !ap3) throw new Error("Test entrance missing");
+  await A.c.from("resident_assignments").insert({ user_id: R.id, unit_id: u.data.id, property_id: propId });
   const dev = await A.c.rpc("register_device", { _property: propId, _access_point: ap1.id, _name: "Gate ctrl", _type: "gate_controller", _controller: "", _simulation: false });
   check("admin registers device", !dev.error, dev.error);
 
@@ -69,7 +75,9 @@ try {
   const poll = await call({ action: "poll" });
   const cmds = poll.json.commands as { command_id: string }[];
   check("device polls the pending unlock", poll.status === 200 && cmds?.length === 1, poll);
-  const ack = await call({ action: "ack", command_id: cmds[0]!.command_id, success: false, failure_code: "motor_jam" });
+  const command = cmds[0];
+  if (!command) throw new Error("Missing unlock command");
+  const ack = await call({ action: "ack", command_id: command.command_id, success: false, failure_code: "motor_jam" });
   check("device reports failure", ack.status === 200, ack);
   const ev = (await G.c.from("access_events").select("hardware_status").eq("verification_reference", v1.reference as string).single()).data;
   check("failure recorded, not reported as unlocked", ev?.hardware_status === "failed", ev);
@@ -115,16 +123,25 @@ try {
   check("admin cannot delete access history", !!del.error || (del.data ?? []).length === 0, del);
   const selfStatus = await R.c.from("profiles").update({ account_status: "suspended" }).eq("id", R.id);
   check("resident cannot change own account status", !!selfStatus.error);
-  const other = (await admin.from("properties").insert({ name: `E2E other ${stamp}` }).select().single()).data!;
+  const { data: other, error: otherError } = await admin.from("properties").insert({ name: `E2E other ${stamp}` }).select().single();
+  if (otherError || !other) throw otherError ?? new Error("Other test property missing");
+  properties.push(other.id);
   const crossUnit = await A.c.from("units").insert({ property_id: other.id, unit_number: "X" });
   check("admin cannot manage another property", !!crossUnit.error);
-  await admin.from("properties").delete().eq("id", other.id);
 } catch (e) {
   console.error("CRASH", e);
   results.push(["crash", false, String(e)]);
 } finally {
-  if (propId) { await admin.from("audit_logs").delete().eq("property_id", propId); await admin.from("properties").delete().eq("id", propId); }
-  for (const id of users) await admin.auth.admin.deleteUser(id);
+  for (const id of properties.reverse()) {
+    const { error } = await admin.from("properties").delete().eq("id", id);
+    const remaining = await admin.from("properties").select("id").eq("id", id);
+    check("temporary property removed", !error && !remaining.error && remaining.data?.length === 0, error);
+  }
+  for (const id of users) {
+    const { error } = await admin.auth.admin.deleteUser(id);
+    check("temporary account removed", !error, error);
+  }
   const failed = results.filter((r) => !r[1]).length;
   console.log(`\n${results.length - failed}/${results.length} passed`);
+  if (failed) process.exitCode = 1;
 }
