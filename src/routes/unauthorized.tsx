@@ -9,6 +9,8 @@ export const Route = createFileRoute("/unauthorized")({
       { name: "description", content: "You don't have permission to view this page." },
       { property: "og:title", content: "Access restricted — SmartLock" },
       { property: "og:description", content: "You don't have permission to view this page." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: () => (

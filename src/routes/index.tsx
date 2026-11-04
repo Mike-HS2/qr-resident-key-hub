@@ -11,6 +11,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "QR-based smart access control, visitor passes and resident management for condominiums, apartments and gated communities." },
       { property: "og:title", content: "SmartLock — Smarter Access. Stronger Security." },
       { property: "og:description", content: "Secure QR-based access control and resident management for residential communities." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Landing,

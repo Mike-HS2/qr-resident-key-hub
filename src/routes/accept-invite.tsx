@@ -9,6 +9,8 @@ export const Route = createFileRoute("/accept-invite")({
       { name: "description", content: "Accept your SmartLock invitation and set your password." },
       { property: "og:title", content: "Accept invitation — SmartLock" },
       { property: "og:description", content: "Accept your SmartLock invitation and set your password." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: () => (
