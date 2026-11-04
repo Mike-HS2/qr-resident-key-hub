@@ -6,3 +6,5 @@
 - [x] Device integration endpoint (/api/public/device) calling device_api
 - [ ] Audit and fix sign-in/session and QR-access errors
 - [ ] Run regression tests and verify main pages and access flows
+- [ ] Fix test cleanup and complete page metadata
+- [ ] Verify resident QR refresh, visitor passes, and camera error recovery in the browser

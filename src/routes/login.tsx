@@ -59,26 +59,32 @@ function LoginPage() {
     }
     setErrors({});
     setBusy(true);
+    try {
     if (signup) {
       const { error } = await supabase.auth.signUp({
-        email,
+        email: r.data.email,
         password,
-        options: { emailRedirectTo: window.location.origin + "/app", data: { full_name: fullName.trim() } },
+        options: { emailRedirectTo: window.location.origin + "/login", data: { full_name: fullName.trim() } },
       });
       setBusy(false);
       if (error) { toast.error(error.message); return; }
       setSent(true);
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: r.data.email, password });
       setBusy(false);
       if (error) { toast.error(error.message === "Invalid login credentials" ? "Incorrect email or password." : error.message); return; }
       navigate({ to: "/app" });
     }
+    } catch {
+      toast.error("Couldn't connect. Please try again.");
+    } finally { setBusy(false); }
   }
 
   async function google() {
+    try {
     const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/login" });
     if (res.error) toast.error("Google sign-in failed. Please try again.");
+    } catch { toast.error("Google sign-in failed. Please try again."); }
   }
 
   if (sent)

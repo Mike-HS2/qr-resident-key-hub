@@ -66,7 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCtx(c);
       setAllProps(props);
     } catch {
-      if (request === version.current) setError("Your account couldn't be loaded. Please try again.");
+      if (request === version.current) {
+        setCtx(null); setAllProps([]); setActive(null);
+        setError("Your account couldn't be loaded. Please try again.");
+      }
     } finally {
       if (request === version.current) setLoading(false);
     }
@@ -75,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let disposed = false;
     let receivedEvent = false;
+    let eventVersion = 0;
     const apply = (s: Session | null) => {
       if (disposed) return;
       const id = s?.user.id ?? null;
@@ -90,11 +94,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void loadCtx(s);
     };
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === "TOKEN_REFRESHED" && receivedEvent) { setSession(s); return; }
       receivedEvent = true;
-      if (event === "TOKEN_REFRESHED") { setSession(s); return; }
+      const currentEvent = ++eventVersion;
       // Invalidate pending context immediately; defer RPC calls out of the auth callback.
       ++version.current;
-      setTimeout(() => apply(s), 0);
+      setTimeout(() => { if (currentEvent === eventVersion) apply(s); }, 0);
     });
     supabase.auth.getSession().then(({ data }) => {
       if (!receivedEvent) apply(data.session);

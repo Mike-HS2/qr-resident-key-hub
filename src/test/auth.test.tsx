@@ -26,6 +26,13 @@ function mount() {
 beforeEach(() => { vi.clearAllMocks(); mocks.listener = null; mocks.rpc.mockResolvedValue({ data: context, error: null }); });
 afterEach(cleanup);
 describe("Auth session reliability", () => {
+  it("loads account context when token refresh is the first auth event", async () => {
+    mocks.getSession.mockReturnValue(new Promise(() => {}));
+    mount();
+    act(() => { mocks.listener?.("TOKEN_REFRESHED", session); });
+    await screen.findByText("resident-a|resident|no-error");
+    expect(mocks.rpc).toHaveBeenCalledWith("my_context");
+  });
   it("does not overwrite a new sign-in with a stale initial session", async () => {
     let resolve: (value: unknown) => void = () => {};
     mocks.getSession.mockReturnValue(new Promise((r) => { resolve = r; }));
