@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
 const features = [
   { icon: QrCode, title: "Rotating QR access", text: "Resident passes refresh every minute and are verified server-side. A screenshot stops working on its own." },
   { icon: Users, title: "Resident management", text: "Invite residents, assign units and entrances, suspend accounts and reissue lost credentials in seconds." },
-  { icon: Ticket, title: "Visitor passes", text: "Time-boxed single-use or reusable passes, limited to the entrances you choose, with optional approval." },
+  { icon: Ticket, title: "Visitor passes", text: "Time-boxed single-use or reusable passes, limited to the entrances you choose." },
   { icon: Activity, title: "Live access monitor", text: "Every scan streams to the security desk in real time with a clear granted or denied decision." },
   { icon: ScrollText, title: "Tamper-resistant audit logs", text: "Access events and administrative changes are append-only and exportable for reviews." },
   { icon: Cpu, title: "Hardware-ready", text: "A dedicated, device-authenticated integration layer for door controllers — plus an honest simulation mode." },
