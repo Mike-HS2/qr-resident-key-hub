@@ -2,7 +2,7 @@ import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Camera, CameraOff, CheckCircle2, XCircle, Keyboard, Hand, Loader2, ScanLine } from "lucide-react";
+import { Camera, CameraOff, CheckCircle2, XCircle, Keyboard, Hand, Loader2, ScanLine, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { useAccessPoints } from "@/lib/queries";
@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { CameraQueue, cameraError, scanBox, stopCamera } from "@/lib/qr-camera";
 
 export const Route = createFileRoute("/app/scanner")({
   head: () => pageHead("QR Scanner", "Verify resident and visitor QR access at an entrance."),
@@ -45,6 +46,11 @@ function Scanner() {
   const [manual, setManual] = useState("");
   const scanner = useRef<Html5QrcodeT | null>(null);
   const lifecycle = useRef(0);
+  const cameraQueue = useRef(new CameraQueue());
+  const mounted = useRef(true);
+  const cameraBusy = useRef(false);
+  const verifyRef = useRef(verify);
+  verifyRef.current = verify;
   const requestVersion = useRef(0);
   const [starting, setStarting] = useState(false);
   const lock = useRef(false);
@@ -63,7 +69,15 @@ function Scanner() {
     try { scanner.current?.resume(); } catch { /* not paused */ }
   }, [activeProperty?.id, apId]);
 
-  useEffect(() => () => { ++lifecycle.current; ++requestVersion.current; scanner.current?.stop().catch(() => {}); }, []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      ++lifecycle.current;
+      ++requestVersion.current;
+      void cameraQueue.current.run(() => stopCamera(scanner.current));
+    };
+  }, []);
 
   async function verify(token: string, method: "qr" | "manual_token") {
     if (lock.current || !apRef.current) return;
@@ -75,7 +89,7 @@ function Scanner() {
       if (request !== requestVersion.current) return;
       if (error) throw error;
       setResult(data as unknown as Result);
-      try { if (scanner.current?.isScanning) scanner.current.pause(true); } catch { /* camera stopped during verification */ }
+      try { if (scanner.current?.isScanning) scanner.current.pause(); } catch { /* camera stopped during verification */ }
     } catch (error) {
       if (request !== requestVersion.current) return;
       toast.error(errMsg(error));
@@ -86,35 +100,53 @@ function Scanner() {
   }
 
   async function start(cameraId = camId) {
+    if (cameraBusy.current) return;
+    cameraBusy.current = true;
     const operation = ++lifecycle.current;
     setStarting(true);
     setCamErr(null);
-    try {
-      const { Html5Qrcode } = await import("html5-qrcode");
-      const cams = await Html5Qrcode.getCameras();
-      if (operation !== lifecycle.current) return;
-      if (!cams.length) throw new Error("No camera found on this device.");
-      setCameras(cams.map((c) => ({ id: c.id, label: c.label || "Camera" })));
-      const chosen = cams.find((c) => c.id === cameraId)?.id || cams.find((c) => /back|rear|environment/i.test(c.label))?.id || cams[0]?.id;
-      if (!chosen) throw new Error("No camera found on this device.");
-      setCamId(chosen);
-      if (!scanner.current) scanner.current = new Html5Qrcode("qr-reader", { verbose: false });
-      await scanner.current.start(chosen, { fps: 10, qrbox: { width: 240, height: 240 } }, (text) => verify(text, "qr"), () => {});
-      if (operation !== lifecycle.current) { await scanner.current.stop(); return; }
-      setRunning(true);
-    } catch (e) {
-      const m = (e as Error)?.message ?? String(e);
-      if (operation === lifecycle.current) setCamErr(/permission|NotAllowed/i.test(m) ? "Camera permission was denied. Allow camera access in your browser settings and try again." : m);
-    } finally {
-      if (operation === lifecycle.current) setStarting(false);
-    }
+    await cameraQueue.current.run(async () => {
+      try {
+        if (!mounted.current || operation !== lifecycle.current) return;
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) throw new Error("HTTPS mediaDevices unavailable");
+        const { Html5Qrcode } = await import("html5-qrcode");
+        if (!mounted.current || operation !== lifecycle.current) return;
+        await stopCamera(scanner.current);
+        if (!scanner.current) scanner.current = new Html5Qrcode("qr-reader", { verbose: false });
+        const instance = scanner.current;
+        // Request the rear camera directly, without opening a second permission stream first.
+        await instance.start(cameraId || { facingMode: "environment" }, { fps: 10, qrbox: scanBox },
+          (text) => { if (mounted.current && operation === lifecycle.current) void verifyRef.current(text, "qr"); }, () => {});
+        if (!mounted.current || operation !== lifecycle.current) { await stopCamera(instance); return; }
+        setRunning(true);
+        if (lock.current) { try { instance.pause(); } catch { /* already paused */ } }
+        // Labels and device IDs are available once permission has been granted.
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          if (!mounted.current || operation !== lifecycle.current) return;
+          const cams = devices.filter((device) => device.kind === "videoinput");
+          setCameras(cams.map((device, index) => ({ id: device.deviceId, label: device.label || `Camera ${index + 1}` })));
+          const video = document.querySelector<HTMLVideoElement>("#qr-reader video");
+          const stream = video?.srcObject as MediaStream | null;
+          setCamId(stream?.getVideoTracks()[0]?.getSettings().deviceId ?? cameraId);
+        } catch { /* Scanning still works if device enumeration is unavailable. */ }
+      } catch (error) {
+        await stopCamera(scanner.current);
+        if (mounted.current && operation === lifecycle.current) { setRunning(false); setCamErr(cameraError(error)); }
+      } finally {
+        if (mounted.current && operation === lifecycle.current) setStarting(false);
+        cameraBusy.current = false;
+      }
+    });
   }
 
   async function stop() {
-    ++lifecycle.current;
-    setStarting(false);
-    try { await scanner.current?.stop(); } catch { /* already stopped */ }
-    setRunning(false);
+    const operation = ++lifecycle.current;
+    setStarting(true);
+    await cameraQueue.current.run(async () => {
+      await stopCamera(scanner.current);
+      if (mounted.current && operation === lifecycle.current) { setRunning(false); setStarting(false); }
+    });
   }
 
   function next() {
@@ -128,7 +160,7 @@ function Scanner() {
 
   return (
     <div>
-      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} disabled={busy} onDone={(r) => { ++requestVersion.current; lock.current = true; setResult(r); try { if (scanner.current?.isScanning) scanner.current.pause(true); } catch { /* already paused */ } }} />} />
+      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} disabled={busy} onDone={(r) => { ++requestVersion.current; lock.current = true; setResult(r); try { if (scanner.current?.isScanning) scanner.current.pause(); } catch { /* already paused */ } }} />} />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
@@ -148,20 +180,20 @@ function Scanner() {
                 </Select>
               </div>
             )}
-            {running ? <Button variant="outline" onClick={stop}><CameraOff className="mr-1 h-4 w-4" />Stop camera</Button> : <Button onClick={() => start()} disabled={!apId || starting}><Camera className="mr-1 h-4 w-4" />{starting ? "Starting…" : "Start camera"}</Button>}
+            {running ? <Button variant="outline" disabled={starting} onClick={stop}><CameraOff className="mr-1 h-4 w-4" />Stop camera</Button> : <Button onClick={() => start()} disabled={!apId || starting}><Camera className="mr-1 h-4 w-4" />{starting ? "Starting…" : "Start camera"}</Button>}
           </div>
           <div className="relative overflow-hidden rounded-2xl border bg-sidebar">
-            <div id="qr-reader" className="aspect-[4/3] w-full [&_video]:h-full [&_video]:w-full [&_video]:object-cover" />
+            <div id="qr-reader" className="min-h-72 w-full [&_video]:max-w-full [&_video]:object-contain" />
             {!running && (
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-sidebar-foreground">
                 <Camera className="h-10 w-10 opacity-60" />
                 <p className="mt-3 text-sm">{camErr ?? "Start the camera, then hold the QR code inside the frame."}</p>
-                {camErr && <Button size="sm" className="mt-3" disabled={starting} onClick={() => start()}>Retry</Button>}
+                {camErr && <div className="mt-3 flex flex-wrap justify-center gap-2"><Button size="sm" disabled={starting} onClick={() => start()}>Retry</Button><Button size="sm" variant="outline" className="text-foreground" asChild><a href="/app/scanner" target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Open scanner in new tab</a></Button></div>}
               </div>
             )}
             <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-card/90 px-3 py-1 text-xs font-medium">
               <span className={cn("h-2 w-2 rounded-full", running ? "bg-success" : "bg-muted-foreground")} />
-              {busy ? "Verifying…" : running ? "Ready to scan" : "Camera off"}
+              {busy ? "Verifying…" : running ? result ? "Scan paused" : "Ready to scan" : "Camera off"}
             </div>
           </div>
           <Card title="Manual code entry">
