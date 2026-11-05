@@ -188,12 +188,12 @@ function Scanner() {
               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-sidebar-foreground">
                 <Camera className="h-10 w-10 opacity-60" />
                 <p className="mt-3 text-sm">{camErr ?? "Start the camera, then hold the QR code inside the frame."}</p>
-                {camErr && <div className="mt-3 flex flex-wrap justify-center gap-2"><Button size="sm" disabled={starting} onClick={() => start()}>Retry</Button><Button size="sm" variant="outline" asChild><a href="/app/scanner" target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Open scanner in new tab</a></Button></div>}
+                {camErr && <div className="mt-3 flex flex-wrap justify-center gap-2"><Button size="sm" disabled={starting} onClick={() => start()}>Retry</Button><Button size="sm" variant="outline" className="text-foreground" asChild><a href="/app/scanner" target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-1 h-4 w-4" />Open scanner in new tab</a></Button></div>}
               </div>
             )}
             <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-card/90 px-3 py-1 text-xs font-medium">
               <span className={cn("h-2 w-2 rounded-full", running ? "bg-success" : "bg-muted-foreground")} />
-              {busy ? "Verifying…" : running ? "Ready to scan" : "Camera off"}
+              {busy ? "Verifying…" : running ? result ? "Scan paused" : "Ready to scan" : "Camera off"}
             </div>
           </div>
           <Card title="Manual code entry">
