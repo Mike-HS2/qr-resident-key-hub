@@ -1,4 +1,5 @@
 # SmartLock roadmap
+- [ ] Repair camera startup, teardown, and mobile QR scanning; verify with camera video input
 - [x] Database schema, permissions, verification/visitor/device server logic
 - [x] Landing page, sign in/up, Google, forgot/reset password, invite acceptance, first-admin setup
 - [x] App shell with role-aware sidebar, property switcher, overview metrics

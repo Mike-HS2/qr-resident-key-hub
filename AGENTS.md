@@ -15,3 +15,4 @@
 - Only token hashes are stored; resident QR tokens are short-lived scan tokens issued per credential.
 - AuthProvider versions account lookups and clears query caches on identity changes so stale responses cannot restore another account's state.
 - Content routes define their own metadata, using pageHead for console pages to keep share metadata consistent.
+- Camera start and teardown are serialized; stop checks the decoder state and releases late streams after navigation to avoid permission-prompt races.
