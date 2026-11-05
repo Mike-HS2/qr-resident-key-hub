@@ -61,7 +61,6 @@ function PropertySettings() {
         <div className="space-y-1.5"><Label>Max visitor pass length (hours)</Label><Input type="number" min={1} max={720} value={f.max_visitor_pass_hours} onChange={(e) => setF({ ...f, max_visitor_pass_hours: Number(e.target.value) })} /></div>
         <div className="space-y-3 sm:col-span-2">
           <label className="flex items-center gap-3 text-sm"><Switch checked={f.residents_can_create_passes} onCheckedChange={(v) => setF({ ...f, residents_can_create_passes: v })} />Residents may create visitor passes</label>
-          <label className="flex items-center gap-3 text-sm"><Switch checked={f.visitor_requires_approval} onCheckedChange={(v) => setF({ ...f, visitor_requires_approval: v })} />Resident-created passes require administrator approval</label>
           <label className="flex items-center gap-3 text-sm"><Switch checked={f.status === "active"} onCheckedChange={(v) => setF({ ...f, status: v ? "active" : "inactive" })} />Property active</label>
         </div>
       </div>

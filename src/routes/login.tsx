@@ -92,13 +92,13 @@ function LoginPage() {
   if (sent)
     return (
       <AuthShell title="Check your email" subtitle={`We sent a confirmation link to ${email}.`}>
-        <p className="text-sm text-muted-foreground">After confirming, sign in. A property administrator must approve your account before you can access a property.</p>
+        <p className="text-sm text-muted-foreground">After confirming, sign in. Your property administrator will then add you to your building.</p>
         <Button className="mt-6 w-full" variant="outline" onClick={() => { setSent(false); setSignup(false); }}>Back to sign in</Button>
       </AuthShell>
     );
 
   return (
-    <AuthShell title={signup ? "Create your account" : "Welcome back"} subtitle={signup ? "Residents are approved by their property administrator." : "Sign in to SmartLock"}>
+    <AuthShell title={signup ? "Create your account" : "Welcome back"} subtitle={signup ? "Create your account to get started." : "Sign in to SmartLock"}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         {signup && (
           <div className="space-y-1.5">

@@ -48,9 +48,9 @@ export function SetupGate() {
         ) : (
           <>
             <Clock className="mt-8 h-10 w-10 text-warning" />
-            <h1 className="mt-3 font-display text-xl font-semibold">Awaiting approval</h1>
+            <h1 className="mt-3 font-display text-xl font-semibold">Almost there</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your account ({user?.email}) has been created, but no property has granted you access yet. Ask your property administrator to invite or approve you, then refresh.
+              Your account ({user?.email}) has been created, but no property has granted you access yet. Ask your property administrator to add you to your building, then refresh.
             </p>
             <Button className="mt-6" variant="outline" onClick={() => refresh()}>Refresh</Button>
           </>
