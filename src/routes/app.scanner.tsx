@@ -89,7 +89,7 @@ function Scanner() {
       if (request !== requestVersion.current) return;
       if (error) throw error;
       setResult(data as unknown as Result);
-      try { if (scanner.current?.isScanning) scanner.current.pause(true); } catch { /* camera stopped during verification */ }
+      try { if (scanner.current?.isScanning) scanner.current.pause(); } catch { /* camera stopped during verification */ }
     } catch (error) {
       if (request !== requestVersion.current) return;
       toast.error(errMsg(error));
@@ -119,7 +119,7 @@ function Scanner() {
           (text) => { if (mounted.current && operation === lifecycle.current) void verifyRef.current(text, "qr"); }, () => {});
         if (!mounted.current || operation !== lifecycle.current) { await stopCamera(instance); return; }
         setRunning(true);
-        if (lock.current) { try { instance.pause(true); } catch { /* already paused */ } }
+        if (lock.current) { try { instance.pause(); } catch { /* already paused */ } }
         // Labels and device IDs are available once permission has been granted.
         try {
           const devices = await navigator.mediaDevices.enumerateDevices();
@@ -160,7 +160,7 @@ function Scanner() {
 
   return (
     <div>
-      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} disabled={busy} onDone={(r) => { ++requestVersion.current; lock.current = true; setResult(r); try { if (scanner.current?.isScanning) scanner.current.pause(true); } catch { /* already paused */ } }} />} />
+      <PageHeader title="QR Scanner" description="Every code is verified by the server before access is granted." actions={<ManualOverride apId={apId} disabled={busy} onDone={(r) => { ++requestVersion.current; lock.current = true; setResult(r); try { if (scanner.current?.isScanning) scanner.current.pause(); } catch { /* already paused */ } }} />} />
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-end gap-3">
