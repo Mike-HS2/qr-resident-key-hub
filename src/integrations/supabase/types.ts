@@ -929,6 +929,15 @@ export type Database = {
       revoke_visitor_pass: { Args: { _pass: string }; Returns: undefined }
       rotate_device_key: { Args: { _device: string }; Returns: Json }
       rotate_visitor_pass_token: { Args: { _pass: string }; Returns: Json }
+      send_resident_pass: {
+        Args: {
+          _expires_at: string
+          _message: string
+          _property: string
+          _user: string
+        }
+        Returns: string
+      }
       shares_admin_property: {
         Args: { _other: string; _uid: string }
         Returns: boolean

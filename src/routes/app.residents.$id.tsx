@@ -11,6 +11,7 @@ import { credentialStatus, errMsg, fmtDate, visitorPassStatus } from "@/lib/form
 import { PageHeader, RequireRole, NeedProperty, Loading, StatusBadge, Card, EmptyState } from "@/components/app/ui";
 import { EventTable, EVENT_SELECT, type EventRow } from "@/components/app/EventTable";
 import { Button } from "@/components/ui/button";
+import { SendPassDialog } from "@/components/app/SendPassDialog";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -81,6 +82,7 @@ function Detail() {
         actions={
           <>
             <StatusBadge status={p.account_status} />
+            <SendPassDialog userId={id} propertyId={pid} name={p.full_name || p.email} onDone={inv} />
             {p.account_status === "active" ? (
               <Confirm trigger={<Button variant="outline" size="sm"><Ban className="mr-1 h-4 w-4" />Suspend</Button>} title="Suspend this resident?" text="Their active passes are revoked and they lose access immediately."
                 onConfirm={() => run(() => supabase.rpc("admin_set_account_status", { _user: id, _status: "suspended" }), "Resident suspended")} />
