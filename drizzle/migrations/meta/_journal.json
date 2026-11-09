@@ -43,6 +43,13 @@
       "when": 1793848177710,
       "tag": "0005_remove_approval_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794264837571,
+      "tag": "0006_send_resident_pass",
+      "breakpoints": true
     }
   ]
 }
