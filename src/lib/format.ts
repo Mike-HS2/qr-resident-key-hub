@@ -1,5 +1,11 @@
 export const REASON_LABELS: Record<string, string> = {
   authorized: "Authorized",
+  group_pass: "Group pass",
+  group_pass_pending: "Group pass not yet valid",
+  group_pass_expired: "Group pass expired",
+  group_pass_used: "Group pass fully used",
+  group_pass_revoked: "Group pass revoked",
+  group_member_already_entered: "This person already entered",
   invalid_credential: "Invalid credential",
   credential_revoked: "Credential revoked",
   credential_expired: "Credential expired",
