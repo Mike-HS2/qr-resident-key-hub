@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/page-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Camera, CameraOff, CheckCircle2, XCircle, Keyboard, Hand, Loader2, ScanLine, ExternalLink } from "lucide-react";
@@ -54,6 +54,7 @@ function Scanner() {
   const requestVersion = useRef(0);
   const [starting, setStarting] = useState(false);
   const lock = useRef(false);
+  const navigate = useNavigate();
   const apRef = useRef(apId);
   apRef.current = apId;
 
@@ -85,6 +86,13 @@ function Scanner() {
     const request = ++requestVersion.current;
     setBusy(true);
     try {
+      if (token.trim().startsWith("SLG.")) {
+        const { data: g, error: ge } = await supabase.rpc("lookup_group_pass", { _token: token.trim() });
+        if (request !== requestVersion.current) return;
+        if (ge) throw ge;
+        void navigate({ to: "/app/group-passes/$id", params: { id: (g as { id: string }).id }, search: { ap: apRef.current } });
+        return;
+      }
       const { data, error } = await supabase.rpc("verify_access", { _token: token, _access_point: apRef.current, _method: method });
       if (request !== requestVersion.current) return;
       if (error) throw error;

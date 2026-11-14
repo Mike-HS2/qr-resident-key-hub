@@ -97,3 +97,13 @@ export function errMsg(e: unknown): string {
   for (const [k, v] of Object.entries(map)) if (m.includes(k)) return v;
   return m;
 }
+
+export type GroupPassLike = { revoked_at: string | null; valid_from: string; expires_at: string; max_people: number };
+/** Pending (not started), Active, Used (all allowed entries made), Expired, or Revoked. Mirrors public.group_pass_state. */
+export function groupPassStatus(g: GroupPassLike, entered: number, now: Date = new Date()) {
+  if (g.revoked_at) return "revoked";
+  if (entered >= g.max_people) return "used";
+  if (now >= new Date(g.expires_at)) return "expired";
+  if (now < new Date(g.valid_from)) return "pending";
+  return "active";
+}
