@@ -30,6 +30,8 @@ import { Route as AppReportsRouteImport } from './routes/app.reports'
 import { Route as AppScannerRouteImport } from './routes/app.scanner'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as ApiPublicDeviceRouteImport } from './routes/api/public/device'
+import { Route as AppGroupPassesIndexRouteImport } from './routes/app.group-passes.index'
+import { Route as AppGroupPassesIdRouteImport } from './routes/app.group-passes.$id'
 import { Route as AppResidentsIndexRouteImport } from './routes/app.residents.index'
 import { Route as AppResidentsIdRouteImport } from './routes/app.residents.$id'
 import { Route as AppVisitorsIndexRouteImport } from './routes/app.visitors.index'
@@ -141,6 +143,16 @@ const ApiPublicDeviceRoute = ApiPublicDeviceRouteImport.update({
   path: '/api/public/device',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppGroupPassesIndexRoute = AppGroupPassesIndexRouteImport.update({
+  id: '/group-passes/',
+  path: '/group-passes/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGroupPassesIdRoute = AppGroupPassesIdRouteImport.update({
+  id: '/group-passes/$id',
+  path: '/group-passes/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppResidentsIndexRoute = AppResidentsIndexRouteImport.update({
   id: '/residents/',
   path: '/residents/',
@@ -189,9 +201,11 @@ export interface FileRoutesByFullPath {
   '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/group-passes/$id': typeof AppGroupPassesIdRoute
   '/app/residents/$id': typeof AppResidentsIdRoute
   '/app/visitors/$id': typeof AppVisitorsIdRoute
   '/app/visitors/new': typeof AppVisitorsNewRoute
+  '/app/group-passes/': typeof AppGroupPassesIndexRoute
   '/app/residents/': typeof AppResidentsIndexRoute
   '/app/visitors/': typeof AppVisitorsIndexRoute
 }
@@ -216,9 +230,11 @@ export interface FileRoutesByTo {
   '/app/settings': typeof AppSettingsRoute
   '/app': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/group-passes/$id': typeof AppGroupPassesIdRoute
   '/app/residents/$id': typeof AppResidentsIdRoute
   '/app/visitors/$id': typeof AppVisitorsIdRoute
   '/app/visitors/new': typeof AppVisitorsNewRoute
+  '/app/group-passes': typeof AppGroupPassesIndexRoute
   '/app/residents': typeof AppResidentsIndexRoute
   '/app/visitors': typeof AppVisitorsIndexRoute
 }
@@ -245,9 +261,11 @@ export interface FileRoutesById {
   '/app/settings': typeof AppSettingsRoute
   '/app/': typeof AppIndexRoute
   '/api/public/device': typeof ApiPublicDeviceRoute
+  '/app/group-passes/$id': typeof AppGroupPassesIdRoute
   '/app/residents/$id': typeof AppResidentsIdRoute
   '/app/visitors/$id': typeof AppVisitorsIdRoute
   '/app/visitors/new': typeof AppVisitorsNewRoute
+  '/app/group-passes/': typeof AppGroupPassesIndexRoute
   '/app/residents/': typeof AppResidentsIndexRoute
   '/app/visitors/': typeof AppVisitorsIndexRoute
 }
@@ -275,9 +293,11 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/'
     | '/api/public/device'
+    | '/app/group-passes/$id'
     | '/app/residents/$id'
     | '/app/visitors/$id'
     | '/app/visitors/new'
+    | '/app/group-passes/'
     | '/app/residents/'
     | '/app/visitors/'
   fileRoutesByTo: FileRoutesByTo
@@ -302,9 +322,11 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app'
     | '/api/public/device'
+    | '/app/group-passes/$id'
     | '/app/residents/$id'
     | '/app/visitors/$id'
     | '/app/visitors/new'
+    | '/app/group-passes'
     | '/app/residents'
     | '/app/visitors'
   id:
@@ -330,9 +352,11 @@ export interface FileRouteTypes {
     | '/app/settings'
     | '/app/'
     | '/api/public/device'
+    | '/app/group-passes/$id'
     | '/app/residents/$id'
     | '/app/visitors/$id'
     | '/app/visitors/new'
+    | '/app/group-passes/'
     | '/app/residents/'
     | '/app/visitors/'
   fileRoutesById: FileRoutesById
@@ -497,6 +521,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDeviceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/group-passes/': {
+      id: '/app/group-passes/'
+      path: '/group-passes'
+      fullPath: '/app/group-passes/'
+      preLoaderRoute: typeof AppGroupPassesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/group-passes/$id': {
+      id: '/app/group-passes/$id'
+      path: '/group-passes/$id'
+      fullPath: '/app/group-passes/$id'
+      preLoaderRoute: typeof AppGroupPassesIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/residents/': {
       id: '/app/residents/'
       path: '/residents'
@@ -549,9 +587,11 @@ interface AppRouteChildren {
   AppScannerRoute: typeof AppScannerRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppGroupPassesIdRoute: typeof AppGroupPassesIdRoute
   AppResidentsIdRoute: typeof AppResidentsIdRoute
   AppVisitorsIdRoute: typeof AppVisitorsIdRoute
   AppVisitorsNewRoute: typeof AppVisitorsNewRoute
+  AppGroupPassesIndexRoute: typeof AppGroupPassesIndexRoute
   AppResidentsIndexRoute: typeof AppResidentsIndexRoute
   AppVisitorsIndexRoute: typeof AppVisitorsIndexRoute
 }
@@ -570,9 +610,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppScannerRoute: AppScannerRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
+  AppGroupPassesIdRoute: AppGroupPassesIdRoute,
   AppResidentsIdRoute: AppResidentsIdRoute,
   AppVisitorsIdRoute: AppVisitorsIdRoute,
   AppVisitorsNewRoute: AppVisitorsNewRoute,
+  AppGroupPassesIndexRoute: AppGroupPassesIndexRoute,
   AppResidentsIndexRoute: AppResidentsIndexRoute,
   AppVisitorsIndexRoute: AppVisitorsIndexRoute,
 }

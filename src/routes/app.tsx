@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard, Activity, ScanLine, ScrollText, Users, Ticket, Cpu, Building2, ShieldCheck, Bell, BarChart3,
-  Settings, UserCircle, LifeBuoy, LogOut, Menu, QrCode, Loader2,
+  Settings, UserCircle, LifeBuoy, LogOut, Menu, QrCode, Loader2, UsersRound,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, ROLE_LABEL, type Role } from "@/lib/auth";
@@ -36,6 +36,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       { to: "/app/logs", label: "Access Logs", icon: ScrollText, roles: ALL },
       { to: "/app/residents", label: "Residents", icon: Users, roles: ADMIN },
       { to: "/app/visitors", label: "Visitors & Passes", icon: Ticket, roles: ALL },
+      { to: "/app/group-passes", label: "Group Passes", icon: UsersRound, roles: ALL },
       { to: "/app/devices", label: "Doors & Devices", icon: Cpu, roles: STAFF },
     ],
   },
