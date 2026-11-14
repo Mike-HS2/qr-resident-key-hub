@@ -50,6 +50,13 @@
       "when": 1794264837571,
       "tag": "0006_send_resident_pass",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794664240270,
+      "tag": "0007_group_passes",
+      "breakpoints": true
     }
   ]
 }

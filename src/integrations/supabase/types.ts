@@ -326,6 +326,145 @@ export type Database = {
           },
         ]
       }
+      group_pass_members: {
+        Row: {
+          access_event_id: string | null
+          created_at: string
+          entered_at: string | null
+          entered_by: string | null
+          full_name: string
+          group_pass_id: string
+          id: string
+          is_representative: boolean
+        }
+        Insert: {
+          access_event_id?: string | null
+          created_at?: string
+          entered_at?: string | null
+          entered_by?: string | null
+          full_name: string
+          group_pass_id: string
+          id?: string
+          is_representative?: boolean
+        }
+        Update: {
+          access_event_id?: string | null
+          created_at?: string
+          entered_at?: string | null
+          entered_by?: string | null
+          full_name?: string
+          group_pass_id?: string
+          id?: string
+          is_representative?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_pass_members_access_event_id_fkey"
+            columns: ["access_event_id"]
+            isOneToOne: false
+            referencedRelation: "access_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_pass_members_entered_by_fkey"
+            columns: ["entered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_pass_members_group_pass_id_fkey"
+            columns: ["group_pass_id"]
+            isOneToOne: false
+            referencedRelation: "group_passes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_passes: {
+        Row: {
+          access_point_id: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          max_people: number
+          property_id: string
+          representative_name: string
+          resident_user_id: string
+          revoked_at: string | null
+          token_hash: string
+          unit_id: string | null
+          valid_from: string
+        }
+        Insert: {
+          access_point_id?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          max_people: number
+          property_id: string
+          representative_name: string
+          resident_user_id: string
+          revoked_at?: string | null
+          token_hash: string
+          unit_id?: string | null
+          valid_from: string
+        }
+        Update: {
+          access_point_id?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          max_people?: number
+          property_id?: string
+          representative_name?: string
+          resident_user_id?: string
+          revoked_at?: string | null
+          token_hash?: string
+          unit_id?: string | null
+          valid_from?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_passes_access_point_id_fkey"
+            columns: ["access_point_id"]
+            isOneToOne: false
+            referencedRelation: "access_points"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_passes_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_passes_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_passes_resident_user_id_fkey"
+            columns: ["resident_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_passes_unit_id_fkey"
+            columns: ["unit_id"]
+            isOneToOne: false
+            referencedRelation: "units"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notifications: {
         Row: {
           created_at: string
@@ -822,11 +961,32 @@ export type Database = {
         Args: { _from: string; _property: string; _to: string }
         Returns: Json
       }
+      add_group_member: {
+        Args: { _name: string; _pass: string }
+        Returns: undefined
+      }
       admin_set_account_status: {
         Args: { _status: string; _user: string }
         Returns: undefined
       }
+      check_in_group_member: {
+        Args: { _access_point: string; _member: string; _pass: string }
+        Returns: Json
+      }
       claim_initial_super_admin: { Args: never; Returns: boolean }
+      create_group_pass: {
+        Args: {
+          _access_point: string
+          _expires_at: string
+          _max_people: number
+          _members: string[]
+          _property: string
+          _representative: string
+          _resident: string
+          _valid_from: string
+        }
+        Returns: Json
+      }
       create_visitor_pass: {
         Args: {
           _access_point: string
@@ -854,6 +1014,10 @@ export type Database = {
         }
         Returns: Json
       }
+      group_pass_state: {
+        Args: { g: Database["public"]["Tables"]["group_passes"]["Row"] }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -879,6 +1043,7 @@ export type Database = {
         Returns: string
       }
       issue_scan_token: { Args: { _cred: string }; Returns: Json }
+      lookup_group_pass: { Args: { _token: string }; Returns: Json }
       my_context: { Args: never; Returns: Json }
       notify_property_admins: {
         Args: {
@@ -921,11 +1086,13 @@ export type Database = {
         }
         Returns: Json
       }
+      remove_group_member: { Args: { _member: string }; Returns: undefined }
       report_credential_lost: { Args: { _cred: string }; Returns: undefined }
       revoke_credential: {
         Args: { _cred: string; _reason: string }
         Returns: undefined
       }
+      revoke_group_pass: { Args: { _pass: string }; Returns: undefined }
       revoke_visitor_pass: { Args: { _pass: string }; Returns: undefined }
       rotate_device_key: { Args: { _device: string }; Returns: Json }
       rotate_visitor_pass_token: { Args: { _pass: string }; Returns: Json }
