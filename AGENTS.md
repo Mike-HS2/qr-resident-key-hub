@@ -16,3 +16,4 @@
 - AuthProvider versions account lookups and clears query caches on identity changes so stale responses cannot restore another account's state.
 - Content routes define their own metadata, using pageHead for console pages to keep share metadata consistent.
 - Camera start and teardown are serialized; stop checks the decoder state and releases late streams after navigation to avoid permission-prompt races.
+- Group passes (group_passes + group_pass_members) are created by admins and checked in per member through SECURITY DEFINER functions; status is derived (group_pass_state / groupPassStatus) rather than stored, so expiry and full use can't drift.
