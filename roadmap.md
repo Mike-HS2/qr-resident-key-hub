@@ -9,3 +9,6 @@
 - [ ] Run regression tests and verify main pages and access flows
 - [ ] Fix test cleanup and complete page metadata
 - [ ] Verify resident QR refresh, visitor passes, and camera error recovery in the browser
+- [x] About-the-app page
+- [x] Group passes with representative, per-member check-in, scanner support
+- [x] C/C++/C# backend rewrite declined: server platform runs JavaScript only
