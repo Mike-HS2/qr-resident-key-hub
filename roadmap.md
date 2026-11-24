@@ -12,3 +12,4 @@
 - [x] About-the-app page
 - [x] Group passes with representative, per-member check-in, scanner support
 - [x] C/C++/C# backend rewrite declined: server platform runs JavaScript only
+- [x] Professor-ready app showcase page with features, technology, architecture, security, demo flow, and limitations; desktop/mobile navigation and print view verified

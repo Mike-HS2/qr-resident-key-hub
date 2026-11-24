@@ -41,7 +41,7 @@ function About() {
         <nav className="hidden gap-6 text-sm text-muted-foreground sm:flex">
           <a href="#features" className="hover:text-foreground">Features</a><a href="#how" className="hover:text-foreground">How it works</a><a href="#benefits" className="hover:text-foreground">Benefits</a>
         </nav>
-        <Button asChild><Link to="/login">Sign in</Link></Button>
+         <div className="flex items-center gap-2"><Button variant="outline" asChild><Link to="/showcase">Project showcase</Link></Button><Button asChild><Link to="/login">Sign in</Link></Button></div>
       </div></header>
       <section className="mx-auto max-w-4xl px-4 py-20 text-center">
         <p className="text-sm font-semibold uppercase tracking-wider text-primary">About the app</p>

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard, Activity, ScanLine, ScrollText, Users, Ticket, Cpu, Building2, ShieldCheck, Bell, BarChart3,
-  Settings, UserCircle, LifeBuoy, LogOut, Menu, QrCode, Loader2, UsersRound,
+   Settings, UserCircle, LifeBuoy, LogOut, Menu, QrCode, Loader2, UsersRound, Presentation,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth, ROLE_LABEL, type Role } from "@/lib/auth";
@@ -55,6 +55,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
       { to: "/app/settings", label: "Settings", icon: Settings, roles: ADMIN },
       { to: "/app/profile", label: "My Profile", icon: UserCircle, roles: ALL },
       { to: "/app/help", label: "Help & Support", icon: LifeBuoy, roles: ALL },
+      { to: "/showcase", label: "Project Showcase", icon: Presentation, roles: ALL },
     ],
   },
 ];

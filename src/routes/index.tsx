@@ -54,6 +54,7 @@ function Landing() {
             <a href="#security" className="hover:text-foreground">Security</a>
             <a href="#faq" className="hover:text-foreground">FAQ</a>
             <Link to="/about" className="hover:text-foreground">About the app</Link>
+            <Link to="/showcase" className="hover:text-foreground">Project showcase</Link>
           </nav>
           <div className="flex items-center gap-2">
             <Button variant="ghost" asChild><Link to="/login">Sign in</Link></Button>

@@ -145,3 +145,26 @@
 @media print {
   .no-print { display: none !important; }
 }
+
+.showcase-page h1, .showcase-page h2, .showcase-page h3, .showcase-page h4 {
+  letter-spacing: 0;
+}
+
+.showcase-qr {
+  background: var(--primary-foreground);
+  color: var(--foreground);
+}
+
+.showcase-qr svg path:first-child { fill: var(--primary-foreground); }
+.showcase-qr svg path:last-child { fill: var(--foreground); }
+
+@media print {
+  .showcase-page { background: var(--card); }
+  .showcase-page main { max-width: none; padding: 0; }
+  .showcase-page main > div { display: block; }
+  .showcase-cover { padding: 24px 0; }
+  .showcase-section { break-before: page; padding: 28px 0; }
+  .showcase-section article, .showcase-section li, .showcase-section figure { break-inside: avoid; }
+  .showcase-page p, .showcase-page li { font-size: 12px; }
+  .showcase-page h2 { font-size: 26px; }
+}
