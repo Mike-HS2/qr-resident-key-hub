@@ -18,6 +18,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as UnauthorizedRouteImport } from './routes/unauthorized'
+import { Route as WorkflowsRouteImport } from './routes/workflows'
 import { Route as AppIndexRouteImport } from './routes/app.index'
 import { Route as AppDevicesRouteImport } from './routes/app.devices'
 import { Route as AppHelpRouteImport } from './routes/app.help'
@@ -83,6 +84,11 @@ const ShowcaseRoute = ShowcaseRouteImport.update({
 const UnauthorizedRoute = UnauthorizedRouteImport.update({
   id: '/unauthorized',
   path: '/unauthorized',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkflowsRoute = WorkflowsRouteImport.update({
+  id: '/workflows',
+  path: '/workflows',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/showcase': typeof ShowcaseRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/workflows': typeof WorkflowsRoute
   '/app/devices': typeof AppDevicesRoute
   '/app/help': typeof AppHelpRoute
   '/app/logs': typeof AppLogsRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/showcase': typeof ShowcaseRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/workflows': typeof WorkflowsRoute
   '/app/devices': typeof AppDevicesRoute
   '/app/help': typeof AppHelpRoute
   '/app/logs': typeof AppLogsRoute
@@ -265,6 +273,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/showcase': typeof ShowcaseRoute
   '/unauthorized': typeof UnauthorizedRoute
+  '/workflows': typeof WorkflowsRoute
   '/app/devices': typeof AppDevicesRoute
   '/app/help': typeof AppHelpRoute
   '/app/logs': typeof AppLogsRoute
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/showcase'
     | '/unauthorized'
+    | '/workflows'
     | '/app/devices'
     | '/app/help'
     | '/app/logs'
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/showcase'
     | '/unauthorized'
+    | '/workflows'
     | '/app/devices'
     | '/app/help'
     | '/app/logs'
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/showcase'
     | '/unauthorized'
+    | '/workflows'
     | '/app/devices'
     | '/app/help'
     | '/app/logs'
@@ -395,6 +407,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ShowcaseRoute: typeof ShowcaseRoute
   UnauthorizedRoute: typeof UnauthorizedRoute
+  WorkflowsRoute: typeof WorkflowsRoute
   ApiPublicDeviceRoute: typeof ApiPublicDeviceRoute
 }
 
@@ -461,6 +474,13 @@ declare module '@tanstack/react-router' {
       path: '/unauthorized'
       fullPath: '/unauthorized'
       preLoaderRoute: typeof UnauthorizedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workflows': {
+      id: '/workflows'
+      path: '/workflows'
+      fullPath: '/workflows'
+      preLoaderRoute: typeof WorkflowsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -671,6 +691,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ShowcaseRoute: ShowcaseRoute,
   UnauthorizedRoute: UnauthorizedRoute,
+  WorkflowsRoute: WorkflowsRoute,
   ApiPublicDeviceRoute: ApiPublicDeviceRoute,
 }
 export const routeTree = rootRouteImport
