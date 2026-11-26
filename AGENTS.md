@@ -18,3 +18,4 @@
 - Camera start and teardown are serialized; stop checks the decoder state and releases late streams after navigation to avoid permission-prompt races.
 - Group passes (group_passes + group_pass_members) are created by admins and checked in per member through SECURITY DEFINER functions; status is derived (group_pass_state / groupPassStatus) rather than stored, so expiry and full use can't drift.
 - The public showcase is a standalone, printable project overview; keep technical claims tied to implemented capabilities and distinguish simulation from real hardware.
+- The public role-workflows route presents all four roles as printable sequential flows linked from the showcase; descriptions reflect existing permissions rather than granting new access.

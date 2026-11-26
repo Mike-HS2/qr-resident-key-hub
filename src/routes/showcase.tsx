@@ -72,7 +72,7 @@ function Showcase() {
           <span><span className="text-muted-foreground">Project domain</span><br /><strong className="font-medium">Residential access management</strong></span>
           <span><span className="text-muted-foreground">Platform</span><br /><strong className="font-medium">Web · desktop & mobile</strong></span>
         </div>
-        <div className="mt-8 flex flex-wrap items-center gap-4 no-print"><Button variant="outline" asChild><a href="#overview">Explore the project <ArrowDown /></a></Button><p className="text-xs text-muted-foreground">For a PDF, choose “Save as PDF” in the print dialog.</p></div>
+        <div className="mt-8 flex flex-wrap items-center gap-4 no-print"><Button variant="outline" asChild><a href="#overview">Explore the project <ArrowDown /></a></Button><Button variant="outline" asChild><Link to="/workflows"><Users />User role workflows <ArrowRight /></Link></Button><p className="text-xs text-muted-foreground">For a PDF, choose “Save as PDF” in the print dialog.</p></div>
       </section>
 
       <div className="grid gap-10 lg:grid-cols-[190px_minmax(0,1fr)] lg:gap-14">
