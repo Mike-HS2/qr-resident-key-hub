@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, Building2, CheckCircle2, Crown, DoorO
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
+import { RoleWalkthrough } from "@/components/RoleWalkthrough";
 
 export const Route = createFileRoute("/workflows")({
   head: () => pageHead("User Role Workflows", "Explore SmartLock workflows for Super Administrators, Property Administrators, Security Guards, and Residents, from property setup to verified entry."),
@@ -79,7 +80,7 @@ function Workflows() {
       <section className="showcase-cover py-10 sm:py-14">
         <p className="font-mono text-xs uppercase text-primary">SmartLock / Role workflows</p>
         <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight sm:text-5xl">Four roles.<br />One connected access system.</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">From setting up a property to presenting a QR at the door, each role has a distinct responsibility in the SmartLock access journey.</p>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Follow each role from the public welcome page through sign-in, their own workspace, and the result of a typical task.</p>
         <p className="mt-5 text-sm text-muted-foreground">Project presentation · John Michael Hoban</p>
         <nav aria-label="Role workflows" className="no-print mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {workflows.map(({ id, title, icon: Icon, color, number }) => <Button key={id} variant="outline" asChild className="h-auto justify-between gap-3 whitespace-normal py-4 text-left"><a href={`#${id}`}><span className="flex items-center gap-3"><Icon className={`h-5 w-5 shrink-0 ${color}`} /><span>{title}</span></span><ArrowDown className="h-4 w-4 shrink-0" /><span className="sr-only">Workflow {number}</span></a></Button>)}
@@ -97,10 +98,12 @@ function Workflows() {
       </section>
 
       {workflows.map(({ id, title, icon: Icon, color, number, scope, purpose, steps, outcome, boundary }) => <section key={id} id={id} className="showcase-section scroll-mt-6 border-t py-10 sm:py-14">
+        <h2 className="mb-6 flex items-center gap-3 text-3xl font-semibold"><Icon className={`h-7 w-7 shrink-0 ${color}`} />{title}</h2>
+        <RoleWalkthrough roleId={id} roleName={title} />
         <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
           <div>
             <p className={`flex items-center gap-3 font-mono text-xs uppercase ${color}`}><Icon className="h-6 w-6" />Role {number}</p>
-            <h2 className="mt-4 text-3xl font-semibold">{title}</h2>
+            <h3 className="mt-4 text-2xl font-semibold">Responsibilities & access</h3>
             <p className={`mt-3 text-sm font-medium ${color}`}>{scope}</p>
             <p className="mt-4 leading-relaxed text-muted-foreground">{purpose}</p>
           </div>

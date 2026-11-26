@@ -1,4 +1,5 @@
 # SmartLock roadmap
+- [x] Visual, clickable journeys for all four roles from before sign-in through a task result; desktop/mobile verification
 - [x] Separate professor-ready role workflows page, showcase navigation, and desktop/mobile/print verification
 - [x] Repair camera startup, teardown, and mobile QR scanning; verified with camera video input on desktop and phone layouts
 - [x] Database schema, permissions, verification/visitor/device server logic
