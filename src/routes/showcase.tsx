@@ -68,7 +68,7 @@ function Showcase() {
         <p className="mt-4 max-w-3xl font-display text-2xl leading-snug sm:text-3xl">QR-based access control<br className="hidden sm:block" /> & resident management</p>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">A web application that connects residents, guests, security personnel, and property administrators through verified digital passes and traceable entry records.</p>
         <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t pt-5 text-sm">
-          <span><span className="text-muted-foreground">Presented by</span><br /><strong className="font-medium">John Michael Hoban</strong></span>
+          <span><span className="text-muted-foreground">Presented by</span><br /><strong className="font-medium">The Developers</strong></span>
           <span><span className="text-muted-foreground">Project domain</span><br /><strong className="font-medium">Residential access management</strong></span>
           <span><span className="text-muted-foreground">Platform</span><br /><strong className="font-medium">Web · desktop & mobile</strong></span>
         </div>
@@ -164,6 +164,6 @@ function Showcase() {
         </div>
       </div>
     </main>
-    <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-7 text-sm sm:px-8"><span className="text-muted-foreground">SmartLock · Project showcase · John Michael Hoban</span><Button variant="link" asChild className="no-print"><Link to="/about">About the app <ArrowRight /></Link></Button></div></footer>
+    <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-7 text-sm sm:px-8"><span className="text-muted-foreground">SmartLock · Project showcase · The Developers</span><Button variant="link" asChild className="no-print"><Link to="/about">About the app <ArrowRight /></Link></Button></div></footer>
   </div>;
 }

@@ -81,7 +81,7 @@ function Workflows() {
         <p className="font-mono text-xs uppercase text-primary">SmartLock / Role workflows</p>
         <h1 className="mt-5 max-w-4xl text-4xl font-semibold leading-tight sm:text-5xl">Four roles.<br />One connected access system.</h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">Follow each role from the public welcome page through sign-in, their own workspace, and the result of a typical task.</p>
-        <p className="mt-5 text-sm text-muted-foreground">Project presentation · John Michael Hoban</p>
+        <p className="mt-5 text-sm text-muted-foreground">Project presentation · The Developers</p>
         <nav aria-label="Role workflows" className="no-print mt-8 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {workflows.map(({ id, title, icon: Icon, color, number }) => <Button key={id} variant="outline" asChild className="h-auto justify-between gap-3 whitespace-normal py-4 text-left"><a href={`#${id}`}><span className="flex items-center gap-3"><Icon className={`h-5 w-5 shrink-0 ${color}`} /><span>{title}</span></span><ArrowDown className="h-4 w-4 shrink-0" /><span className="sr-only">Workflow {number}</span></a></Button>)}
         </nav>
@@ -127,6 +127,6 @@ function Workflows() {
         <div className="no-print mt-6"><Button asChild><Link to="/app">Open SmartLock <ArrowRight /></Link></Button></div>
       </section>
     </main>
-    <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm sm:px-8"><p className="text-muted-foreground">SmartLock · User role workflows · John Michael Hoban</p><Button variant="link" asChild className="no-print"><Link to="/showcase"><Users />Project Showcase</Link></Button></div></footer>
+    <footer className="border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm sm:px-8"><p className="text-muted-foreground">SmartLock · User role workflows · The Developers</p><Button variant="link" asChild className="no-print"><Link to="/showcase"><Users />Project Showcase</Link></Button></div></footer>
   </div>;
 }
