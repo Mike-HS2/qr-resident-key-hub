@@ -118,7 +118,7 @@ function Showcase() {
 
           <Section id="technology" number="04" title="The technology behind SmartLock" subtitle="A typed web interface, managed cloud services, and relational access-control logic.">
             <div className="divide-y">{stack.map(({ icon: Icon, layer, name, detail }) => <div key={layer} className="grid gap-3 py-5 sm:grid-cols-[180px_minmax(0,1fr)]"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Icon className="h-4 w-4 shrink-0 text-primary" />{layer}</div><div><h3 className="font-semibold">{name}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{detail}</p></div></div>)}</div>
-            <p className="mt-6 border-l-2 border-warning pl-4 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Language choice:</strong> application code uses TypeScript / JavaScript; access rules use SQL / PL/pgSQL. C, C++, and C# are not used in the hosted application. Separate door-controller firmware could use those languages without rewriting the web app.</p>
+            <p className="mt-6 border-l-2 border-primary pl-4 text-sm leading-relaxed text-muted-foreground"><strong className="text-foreground">Language choice:</strong> TypeScript / JavaScript powers the interface, routing, QR scanning, and application logic; SQL / PL/pgSQL implements the trusted access rules, credential verification, and entry records; HTML and CSS with Tailwind provide the responsive page structure and visual design.</p>
           </Section>
 
           <Section id="architecture" number="05" title="Clear boundaries. Central decisions." subtitle="The browser handles interaction; trusted functions enforce access.">
